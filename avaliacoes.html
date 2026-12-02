@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCA · Painel de Acompanhamento das Avaliações de Pôsteres</title>
+<style>
+  :root {
+    --bg:#f1f5f9; --surface:#fff; --alt:#f8fafc; --border:#e2e8f0; --border-strong:#cbd5e1;
+    --text:#0f172a; --muted:#475569; --light:#64748b;
+    --primary:#1e3a8a; --blue:#2563eb; --teal:#0d9488; --amber:#d97706; --rose:#dc2626;
+    --emerald:#059669; --violet:#6d28d9; --radius:12px;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#1e3a8a 100%);color:#fff;padding:20px 28px 16px}
+  .hdr{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .hdr h1{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+  .hdr p{font-size:.82rem;color:#cbd5e1;margin-top:3px}
+  .hdr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 12px;font-size:.82rem;font-weight:600;cursor:pointer}
+  .hbtn:hover{background:rgba(255,255,255,.2)}
+  .hbtn.on{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.5);color:#a7f3d0}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:600;background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.35)}
+  .pill.ok{background:rgba(16,185,129,.16);color:#a7f3d0;border-color:rgba(16,185,129,.35)}
+  .pill.err{background:rgba(239,68,68,.18);color:#fecaca;border-color:rgba(239,68,68,.4)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+  .container{max-width:1440px;margin:0 auto;padding:20px 26px 48px}
+  .source{display:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .source.open{display:block}
+  .source .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .source input[type=url]{flex:1 1 420px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:.84rem}
+  .help{font-size:.78rem;color:var(--light)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--blue))}
+  .kpi-l{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--light)}
+  .kpi-v{font-size:1.55rem;font-weight:700;margin:2px 0;letter-spacing:-.02em}
+  .kpi-s{font-size:.78rem;color:var(--muted)}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border-strong);margin-bottom:18px;padding-bottom:10px}
+  .tab{border:1px solid transparent;background:transparent;color:var(--muted);font-size:.87rem;font-weight:600;padding:8px 14px;border-radius:8px;cursor:pointer}
+  .tab:hover{background:var(--surface);border-color:var(--border);color:var(--text)}
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card h2{font-size:1rem;font-weight:700}
+  .card .sub{font-size:.8rem;color:var(--light);margin-bottom:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .controls input[type=search],.controls select{padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:.83rem;background:#fff}
+  .controls input[type=search]{flex:1 1 240px;min-width:200px}
+  .btn{padding:7px 12px;background:var(--alt);border:1px solid var(--border-strong);border-radius:8px;font-size:.81rem;font-weight:600;cursor:pointer;color:var(--text)}
+  .btn:hover{background:#e2e8f0}
+  .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .count{font-size:.79rem;color:var(--light);margin-left:auto}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th{background:var(--alt);color:var(--muted);font-weight:700;text-align:left;padding:9px 10px;border-bottom:1px solid var(--border-strong);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:#fafcff}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.79rem}
+  .ttl{font-size:.75rem;color:var(--light);margin-top:2px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.71rem;font-weight:700;white-space:nowrap}
+  .b-ok{background:#ecfdf5;color:var(--emerald)} .b-warn{background:#fffbeb;color:var(--amber)}
+  .b-err{background:#fef2f2;color:var(--rose)} .b-muted{background:#f1f5f9;color:#475569}
+  .b-blue{background:#dbeafe;color:#1d4ed8} .b-violet{background:#f5f3ff;color:var(--violet)}
+  .bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;display:flex;min-width:120px}
+  .bar span{display:block;height:100%}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .rank-group{margin-bottom:14px}
+  .rank-group summary{cursor:pointer;font-weight:700;font-size:.92rem;padding:6px 2px}
+  .medal{font-weight:800}
+  .lockbox{border:1px dashed var(--border-strong);border-radius:10px;padding:26px;text-align:center;color:var(--muted);background:var(--alt)}
+  .lockbox input{padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:.88rem;margin:10px 6px 0 0;width:220px}
+  .muted{color:var(--light)}
+  .detail{background:var(--alt);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.77rem}
+  .detail table{font-size:.77rem}
+  .empty{padding:20px;text-align:center;color:var(--light);font-size:.85rem}
+  .note{font-size:.78rem;color:var(--muted);background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:12px}
+  footer{text-align:center;font-size:.76rem;color:var(--light);padding-top:10px}
+  @media (max-width:680px){header{padding:16px}.container{padding:14px 12px 30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div>
+      <h1>Acompanhamento das Avaliações de Pôsteres · RCA</h1>
+      <p id="hdr-sub">Carregando…</p>
+    </div>
+    <div class="hdr-actions">
+      <span id="status" class="pill"><span class="dot"></span><span id="status-txt">Sem dados</span></span>
+      <button class="hbtn" id="btn-refresh" title="Recarregar as respostas agora">⟳ Atualizar</button>
+      <button class="hbtn" id="btn-source">Fonte de dados</button>
+      <button class="hbtn" id="btn-lock">🔒 Senha</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="source" id="source">
+    <strong style="font-size:.9rem">Fonte das respostas do Google Forms</strong>
+    <div class="help">Cole o link da planilha de respostas (pode ser o próprio link de edição) ou o link “Publicar na Web” em CSV; ou carregue um arquivo CSV/TSV baixado da planilha.</div>
+    <div class="row">
+      <input type="url" id="csv-url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv">
+      <button class="btn primary" id="btn-use-url">Usar este link</button>
+      <label class="btn" for="csv-file" style="display:inline-block">Carregar arquivo…</label>
+      <input type="file" id="csv-file" accept=".csv,.tsv,.txt" style="display:none">
+      <label class="help"><input type="checkbox" id="auto-refresh" checked> atualizar automaticamente</label>
+    </div>
+    <div id="src-msg"></div>
+  </section>
+
+  <section class="kpi-grid" id="kpis"></section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dias">Progresso por dia</button>
+    <button class="tab" data-tab="pendentes">Não avaliados / incompletos (<span id="cnt-pend">0</span>)</button>
+    <button class="tab" data-tab="trabalhos">Trabalhos e médias</button>
+    <button class="tab" data-tab="rank">Rankings</button>
+    <button class="tab" data-tab="avaliadores">🔒 Avaliadores</button>
+    <button class="tab" data-tab="problemas">🔒 Inconsistências (<span id="cnt-prob">0</span>)</button>
+  </nav>
+
+  <section class="panel active" id="p-dias">
+    <div class="card">
+      <h2>Trabalhos avaliados por dia × esperado</h2>
+      <div class="sub">Dia de apresentação de cada pôster, conforme o cronograma. Esperado: todos os pôsteres do dia com <span class="R"></span> avaliadores distintos.</div>
+      <div id="dias-note"></div>
+      <div class="tw"><table id="t-dias"><thead><tr>
+        <th>Dia</th><th class="num">Pôsteres</th><th class="num">Avaliações esperadas</th><th class="num">Avaliações recebidas</th>
+        <th class="num">Completos (<span class="R"></span>+)</th><th class="num">Com 1</th><th class="num">Sem avaliação</th><th>Progresso</th><th class="num">% completos</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="legend"><span><i style="background:#059669"></i>Completos</span><span><i style="background:#f59e0b"></i>Com 1 avaliação</span><span><i style="background:#e2e8f0"></i>Sem avaliação</span></div>
+    </div>
+    <div class="card">
+      <h2>Avaliações recebidas por data de envio</h2>
+      <div class="sub">Pela data/hora do formulário (útil para ver avaliações enviadas em dia diferente do da apresentação).</div>
+      <div class="tw"><table id="t-envio"><thead><tr><th>Data de envio</th><th class="num">Avaliações válidas</th><th class="num">Pôsteres distintos</th><th class="num">Avaliadores distintos</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-pendentes">
+    <div class="card">
+      <h2>Trabalhos ainda não avaliados ou com avaliação incompleta</h2>
+      <div class="sub">Pôsteres com menos de <span class="R"></span> avaliadores distintos.</div>
+      <div class="controls">
+        <input type="search" id="pe-q" placeholder="Buscar por número, autor ou título…">
+        <select id="pe-dia"><option value="">Todos os dias</option></select>
+        <select id="pe-tema"><option value="">Todos os temas</option></select>
+        <select id="pe-st"><option value="">0 ou 1 avaliação</option><option value="0">Sem avaliação</option><option value="1">Com 1 avaliação</option></select>
+        <button class="btn" id="pe-exp">Exportar CSV</button>
+        <span class="count" id="pe-count"></span>
+      </div>
+      <div class="tw"><table id="t-pend"><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-trabalhos">
+    <div class="card">
+      <h2>Trabalhos: nº de avaliadores, médias por avaliador e média global</h2>
+      <div class="sub">Nota de cada avaliador = média dos 5 critérios, calculada pelo painel (as colunas “média final” e “Pontuação” da planilha são ignoradas). Média global do trabalho = média das notas dos avaliadores distintos. Os nomes dos avaliadores só aparecem com a senha.</div>
+      <div class="controls">
+        <input type="search" id="tr-q" placeholder="Buscar por número, autor ou título…">
+        <select id="tr-dia"><option value="">Todos os dias</option></select>
+        <select id="tr-tema"><option value="">Todos os temas</option></select>
+        <select id="tr-cat"><option value="">Todas as categorias</option></select>
+        <select id="tr-st"><option value="">Todos os status</option><option value="c">Completos (2+)</option><option value="1">Com 1</option><option value="0">Sem avaliação</option><option value="x">Mais de 2</option></select>
+        <button class="btn" id="tr-exp">Exportar CSV</button>
+        <span class="count" id="tr-count"></span>
+      </div>
+      <div class="tw"><table id="t-trab"><thead><tr><th>Nº</th><th>Apresentador / Título</th><th>Categoria</th><th>Tema</th><th>Dia</th><th class="num">Avaliadores</th><th>Notas por avaliador</th><th class="num">Média global</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-rank">
+    <div class="card">
+      <h2>Rankings pela média dos avaliadores</h2>
+      <div class="sub">Por padrão, só entram trabalhos já avaliados por <span class="R"></span> avaliadores distintos. Empates recebem a mesma posição.</div>
+      <div class="controls">
+        <select id="rk-tipo"><option value="global">Ranking global</option><option value="cat">Por categoria (enquadramento)</option><option value="tema">Por tema</option></select>
+        <label class="help"><input type="checkbox" id="rk-prov"> incluir trabalhos com só 1 avaliação (provisório)</label>
+        <button class="btn" id="rk-exp">Exportar CSV</button>
+        <span class="count" id="rk-count"></span>
+      </div>
+      <div id="rk-body"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-avaliadores">
+    <div class="card">
+      <h2>Avaliadores: quem avaliou o quê e média das notas atribuídas</h2>
+      <div class="sub">Visível somente com senha. Alocados = pôsteres atribuídos na alocação; faltam = alocados ainda sem nota desse avaliador.</div>
+      <div class="controls" id="av-ctrl" style="display:none">
+        <input type="search" id="av-q" placeholder="Buscar avaliador ou nº de pôster…">
+        <select id="av-dia"><option value="">Todos os dias</option></select>
+        <select id="av-st"><option value="">Todos</option><option value="pend">Com pôsteres faltando</option><option value="zero">Ainda não enviou nada</option><option value="ok">Concluíram tudo</option><option value="extra">Avaliaram pôster não alocado</option></select>
+        <button class="btn" id="av-exp">Exportar CSV</button>
+        <span class="count" id="av-count"></span>
+      </div>
+      <div id="av-body"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-problemas">
+    <div class="card">
+      <h2>Inconsistências nas respostas</h2>
+      <div class="sub">Respostas que precisam de conferência. Linhas com nº de pôster não reconhecido ou notas inválidas não entram nos cálculos. Visível somente com senha.</div>
+      <div id="pr-body"></div>
+    </div>
+  </section>
+
+  <footer>Painel autocontido · lê as respostas do Google Forms no navegador · <span id="ft-upd"></span></footer>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — edite aqui antes de publicar
+   ===================================================================== */
+const CONFIG = {
+  // Link CSV da aba de respostas (Publicar na Web → CSV). Pode ficar vazio e ser informado na tela.
+  CSV_URL: "https://docs.google.com/spreadsheets/d/1Timw0-3_APJD5gl-e_VTRPBw9ZtaAr-vs62z82wApZ4/edit?gid=843846816#gid=843846816",
+  // Ordem dos dias (o dia de cada pôster vem da tabela posteres_por_dia; DIA_POR_TEMA é só um reserva)
+  DIAS_ORDEM: ["Dia 1 - 02/12", "Dia 2 - 03/12", "Dia 3 - 04/12"],
+  DIA_POR_TEMA: {},
+  // Número de avaliadores distintos esperados por pôster
+  AVALIADORES_POR_POSTER: 2,
+  // SHA-256 da senha que libera os nomes dos avaliadores
+  SENHA_SHA256: "42a25e3d673658a7f70c07d9f69a516e1c65b7778a2697dc1cf928a613f123b6",
+  // Intervalo da atualização automática (segundos)
+  ATUALIZAR_A_CADA_SEG: 120,
+};
+const POSTERS = [{"n": "3.01", "a": "Fernanda D'Amélio", "t": "Transcriptomic Signatures of Osteoclasts: Identifying Regulatory Networks Caused by Bothrops moojeni venom and its fractions", "c": "Pós-doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["José Rafael de Almeida", "Thaissa Consoni Bernardino"]}, {"n": "3.02", "a": "Leandro de Brito Gonçalves", "t": "Reinventing Venom Glands: multi-omic approach reveals evolution of non-canonical venom apparatus in Dipsadinae Snakes", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Nancy Oguiura", "Thaissa Consoni Bernardino"]}, {"n": "3.03", "a": "Heyd de Oliveira", "t": "Search for Neuroprotective Peptides in the Venom of Crotalus durissus terrificus", "c": "Especialização", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernando Antonio Moreira Petri", "Vinicius Carius de Souza"]}, {"n": "3.04", "a": "Kauan Garcia de Miranda", "t": "Comparative study of venoms from Tityus genus scorpions of medical importance in Brazil and the possible identification of therapeutic targets", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernando Antonio Moreira Petri", "José Rafael de Almeida"]}, {"n": "3.05", "a": "David Alejandro Pabón Vallejo", "t": "Assessing the participation of mammalian host proteases in the lung tissue damage induced by (Bothrops jararaca) venom in a mouse model.", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Ana Leonor Abrahão Nencioni Soares", "Fernando Antonio Moreira Petri"]}, {"n": "3.08", "a": "Thais Lemos Lima", "t": "Exploring Small-Molecule Inhibitors as Complementary Treatments for Crotalus durissus ruruima Envenoming", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Luiz Dallazen", "Mônica Lopes Ferreira"]}, {"n": "3.10", "a": "Anna Giulia Csapo Felippe", "t": "Coagulotoxic Profile Plasticity of Bothrops moojeni and Bothrops alternatus in Response to Diet", "c": "Especialização", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernanda Faria", "Kleber Silva Ribeiro"]}, {"n": "3.13", "a": "Maria Amélia Farias Rodrigues", "t": "Geographical Variation in Crotalus durissus spp. Venom Profiles Exhibit PLA2 Diversity", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Ana Leonor Abrahão Nencioni Soares", "Thaissa Consoni Bernardino"]}, {"n": "3.14", "a": "Julia Moreira Ikedo", "t": "Characterization of Toxins from Lonomia Sp. from Northern Brazil and Their Immunoreactivity to Lonomia Antivenom", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Mônica Lopes Ferreira", "Vinicius Carius de Souza"]}, {"n": "3.15", "a": "José Lucca Rodrigues", "t": "Evaluation of the efficacy of the Bothrops antivenom against species of the genus Bothrops that are part of the antigen pool and species of regional predominance.", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Bianca Cestari Zychar", "Jorge Luiz Dallazen"]}, {"n": "3.17", "a": "Tereza Cristina Taveira Barbosa", "t": "Screening of snake venoms for the identification of possible novel therapeutical targets in Schistosoma mansoni", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernanda Faria", "Leijiane Figueira de Sousa"]}, {"n": "3.19", "a": "Camila Maria Carvalho dos Santos", "t": "Effects of Kupffer Cell Blockade and Neuraminidase Inhibition on Bothrops jararaca and Bothrops atrox Venom-Induced Thrombocytopenia in Mice", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Bianca Cestari Zychar", "José Rafael de Almeida"]}, {"n": "3.20", "a": "Iasmyn Costa da Silva", "t": "Evaluation of the postnatal development of Wistar rats offspring exposed to Crotalus durissus terrificus venom during gestation", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Nancy Oguiura", "Leonel Ives Montealegre Sánchez"]}, {"n": "3.21", "a": "Daniel Carvalho de Souza", "t": "Comparative characterization of Bothrops atrox venom compositional profiles and in vitro activities across distinct localities in the Brazilian Amazon", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Mônica Lopes Ferreira", "Leonel Ives Montealegre Sánchez"]}, {"n": "3.22", "a": "Tamires Correia de Oliveira", "t": "Study of the action of terpenes on the venom of the snake Bothrops jararaca", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Mônica Lopes Ferreira", "Thaissa Consoni Bernardino"]}, {"n": "3.24", "a": "Mariana Silva Tavares", "t": "A preliminary investigation in Lachesis muta post-mortem venom", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernando Antonio Moreira Petri", "Thaissa Consoni Bernardino"]}, {"n": "3.25", "a": "Rodrigo Maia Marques", "t": "Myotoxicity recapitulates evolutionary pathways in two Bothrops clades: a preliminary study", "c": "Pós-doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Bianca Cestari Zychar", "Fernanda Faria"]}, {"n": "3.27", "a": "OSMAIR ELDER DA SILVA CONTI", "t": "Standardization of the in vitro titration test of antivenom antibodies by surface plasmon resonance – SPR", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernando Antonio Moreira Petri", "Kleber Silva Ribeiro"]}, {"n": "3.28", "a": "Eduardo Oliveira Venancio de Lima", "t": "Ontogenetic variation in Bothrops neuwiedi snake venom", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernanda Faria", "Leonel Ives Montealegre Sánchez"]}, {"n": "3.29", "a": "Nathália Silva de Souza", "t": "Chromatographic Fractionation of Bothrops jararaca Venom: Fractions Enriched in Distinct Metalloproteinase Classes", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Leijiane Figueira de Sousa", "Nancy Oguiura"]}, {"n": "3.30", "a": "Isabella Mitie de Camargo", "t": "From Muscle Damage to Leukocyte Recruitment: How Bothrops jararacussu PLA2s Drive DAMP-Mediated Inflammation in Distinct Inflammatory Backgrounds", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Bianca Cestari Zychar", "Leijiane Figueira de Sousa"]}, {"n": "3.31", "a": "Samira Duarte de Paula", "t": "Time-resolved proteomic analysis of mouse liver tissue in response to Crotalus durissus terrificus venom", "c": "Especialização", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Luiz Dallazen", "Vinicius Carius de Souza"]}, {"n": "3.32", "a": "Bianca Sayuri Takayasu", "t": "Effects of Bothrops Venoms on Keratinocyte–Fibroblast Cellular Models: Insights into Skin Damage", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Fernanda Faria", "Jorge Luiz Dallazen"]}, {"n": "3.33", "a": "Sofia Silveira Luders", "t": "C2C12 cell line as an alternative to murine lethality tests in snake antivenom production", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Leijiane Figueira de Sousa", "Nancy Oguiura"]}, {"n": "3.34", "a": "Juan David Bayona Serrano", "t": "Deciphering and reconstructing the snake venom gland: genetic, structural, and methodological foundations for the creation of in vitro toxin-secreting systems.", "c": "Pós-doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Leijiane Figueira de Sousa", "Vinicius Carius de Souza"]}, {"n": "3.38", "a": "Naiara da Silva Rosa", "t": "Immunological recognition and neutralization of the coagulant activity of adult and juvenile Bothrops jararaca venoms: comparison between an experimental antivenom and a conventional Bothrops antivenom", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Mônica Lopes Ferreira", "Nancy Oguiura"]}, {"n": "3.39", "a": "Erica Fiadi", "t": "Unlocking reference-free de novo transcriptomics from full-length Nanopore cDNA sequencing: a novel solution that expanded the molecular knowledge of Tachymenini (snakes, Dipsadidae) venoms", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Luiz Dallazen", "Kleber Silva Ribeiro"]}, {"n": "3.40", "a": "Victor Koiti Kavazoi", "t": "Age-related changes in the venom of Crotalus durissus ruruima", "c": "Doutorado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["José Rafael de Almeida", "Kleber Silva Ribeiro"]}, {"n": "3.41", "a": "Bárbara Santos Teixeira Costa", "t": "Venom composition and enzymatic activity profiles characterize variation within the Bothrops neuwiedi complex", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["José Rafael de Almeida", "Leonel Ives Montealegre Sánchez"]}, {"n": "3.43", "a": "Bruna Steffany Ricarte do Nascimento", "t": "Evaluation of a γ PLA 2 inhibitor (γCdcPLI) from Crotalus durissus collilineatus snake serum as antitumor potential in the B16-F10 cell line.", "c": "Mestrado", "tema": "3. Venoms and Envenomation", "tn": "3", "dia": "Dia 2 - 03/12", "aloc": ["Bianca Cestari Zychar", "Vinicius Carius de Souza"]}, {"n": "4.04", "a": "Kleber Silva Ribeiro", "t": "Molecular characterization of the effects of Bothrops jararaca venom in a murine model: action of endogenous protease inhibitors on plasma alterations, using proteomic and immunochemical approaches.", "c": "Pós-doutorado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Hugo Vigerelli de Barros", "Ana Paula de Jesus Menezes"]}, {"n": "4.06", "a": "Angela Rocio Nino Santisteban", "t": "Resolving the Structural Diversity of Heterophrynus longicornis Hemocyanin by Cryo-EM", "c": "Pós-doutorado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Hugo Vigerelli de Barros", "Isabel de Fátima Correia Batista"]}, {"n": "4.07", "a": "Rodrigo Valladão", "t": "Beyond the active site: A unique C-terminal architecture shapes catalysis in a digestive α-L-fucosidase from Amblyomma sculptum", "c": "Doutorado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Hugo Vigerelli de Barros", "Thompson Eusébio Pavan Torres"]}, {"n": "4.08", "a": "Heloisa Isabel Ferreira de Almeida", "t": "Isolation of hyaluronidases from the cutaneous secretion of casque-headed tree frogs and their role in the inflammatory context", "c": "Mestrado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Thompson Eusébio Pavan Torres", "Isabel de Fátima Correia Batista"]}, {"n": "4.09", "a": "Matheus Ramos da Silva", "t": "Proteomic profiling of Crotalus durissus terrificus venom-induced signaling and metabolic reprogramming-associated responses in adrenocortical cells", "c": "Doutorado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Hugo Vigerelli de Barros", "Thompson Eusébio Pavan Torres"]}, {"n": "4.10", "a": "Renata Inácia da Silva", "t": "Comparison of RP-HPLC and HILIC for the Separation of Low-Molecular-Weight Components from Arachnid Venoms", "c": "Especialização", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Hugo Vigerelli de Barros", "Thompson Eusébio Pavan Torres"]}, {"n": "4.11", "a": "Oscar Bento da Silva Neto", "t": "Breaking the P1 Paradigm: NcTi Defines a New Class of Canonical Serine Peptidase Inhibitors Lacking Arg/Lys", "c": "Doutorado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Karen de Morais Zani", "Amanda Teixeira de Melo"]}, {"n": "4.13", "a": "Ana Luiza Barreto Aliaga", "t": "Preliminary evaluation of the cytotoxicity of the Kv1.3 channel blockers in U251 glioblastoma cells", "c": "Mestrado", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Karen de Morais Zani", "Thompson Eusébio Pavan Torres"]}, {"n": "4.15", "a": "Verônica Camargo Berti", "t": "Anticoagulant and fibrino(geno)lytic properties of Ornithodoros brasiliensis salivary gland extract", "c": "Especialização", "tema": "4. Biochemistry", "tn": "4", "dia": "Dia 3 - 04/12", "aloc": ["Tânia Maria Manieri", "Isabel de Fátima Correia Batista"]}, {"n": "5.01", "a": "Ronaldo Zucatelli Mendonça", "t": "Identification, isolation, and characterization of substances with antimicrobial activity in the hemolymph of Lonomia obliqua", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Ana Leonor Abrahão Nencioni Soares", "Larissa Gonzaga Santos Kiataki"]}, {"n": "5.02", "a": "Mariana Gianfrancesco Rodrigues Leonor", "t": "Sex-Dependent Differences in Melittin-Induced Thermal Analgesia via Pharmacoacupuncture in Rats", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Ana Leonor Abrahão Nencioni Soares", "Gustavo Querodia Tarelow"]}, {"n": "5.03", "a": "Lucas Miranda Corona", "t": "Crotoxin Attenuates HGF-Induced Cell Migration and Scattering in A431 Epidermoid Carcinoma Cells", "c": "Especialização", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Emidio Beraldo Neto", "Larissa Gonzaga Santos Kiataki"]}, {"n": "5.04", "a": "Karolyne Sthephanne Martins Baliza", "t": "Cytotoxicity of melittin in human and murine fibroblasts assessed by the MTT assay", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Ana Leonor Abrahão Nencioni Soares", "Karen de Morais Zani"]}, {"n": "5.06", "a": "Gabriela Botelho Ramos", "t": "Crotoxin modulates fibroblast adhesion and migration in a glycated collagen microenvironment", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Emidio Beraldo Neto", "Larissa Gonzaga Santos Kiataki"]}, {"n": "5.07", "a": "Natália Pressuto Pennachioni", "t": "TRPA1-Dependent Morphine Tolerance and Hyperalgesia Are Mediated by Mitochondrial ALDH2 and 4-Hydroxynonenal", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Emidio Beraldo Neto", "Gustavo Querodia Tarelow"]}, {"n": "5.08", "a": "Mariana Caprio Schiess Azuma", "t": "Targeting Drp1-Fis1 Interaction in Paclitaxel-Induced Neuropathy: Effects of P110 on Nociceptive Behavior", "c": "Doutorado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Emidio Beraldo Neto", "Tamires Cunha Almeida"]}, {"n": "5.09", "a": "Vitória Carvalho Troitiño", "t": "Drp1-Associated Mitochondrial Dysfunction in Paclitaxel-Induced Neurotoxicity of Primary Dorsal Root Ganglion Neurons", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Karen de Morais Zani", "Tamires Cunha Almeida"]}, {"n": "5.10", "a": "Danielly Flores de Souza", "t": "Aldehyde dehydrogenase-2 regulates central neuroinflammation associated with ethanol-induced neuropathy", "c": "Mestrado", "tema": "5. Pharmacology", "tn": "5", "dia": "Dia 3 - 04/12", "aloc": ["Emidio Beraldo Neto", "Karen de Morais Zani"]}, {"n": "6.01", "a": "Marcos Toneto Francisco", "t": "Biopanning Of The CoronaScan Phage Library Reveals Enrichment Of Spike And RBD-relaterd Coronavirus Epitopes Recognized By Antibodies From a Vaccinated Individual", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Cristina Mendes Peter", "Leila Sawada"]}, {"n": "6.02", "a": "Felipe Lima Santos", "t": "Characterization of recombinant putative carboxypeptidases LIC_13464 and LIC_13337 from Leptospira interrogans", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Elizabeth Angelica Leme Martins", "Hernan Hermes Monteiro da Costa"]}, {"n": "6.03", "a": "Gabriella Rodrigues Nascimento", "t": "Shared and Tissue-Specific Co-Expression Networks Underlie Mucosal Immune Remodeling in Schistosoma mansoni-Infected Hamsters", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Leila Sawada", "Tânia Maria Manieri"]}, {"n": "6.04", "a": "Igor Rodolpho Matheus Silva", "t": "Effects of two L. interrogans proteins on cytokine production in HEK-293T cell monolayers.", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Cristina Mendes Peter", "Hernan Hermes Monteiro da Costa"]}, {"n": "6.05", "a": "Larissa Alves de Souza", "t": "Modulatory effect of crotoxin in the experimental lung carcinogenesis induced by urethane in AIRmin mice", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Bianca da Silva Almeida", "Viviane Maimoni Gonçalves"]}, {"n": "6.06", "a": "Júlia Emanueli Lopes Paixão", "t": "Structural and Functional Characterization of the LIC_10983 predicted to be a Metallocarboxypeptidase from Leptospira interrogans", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Cristina Mendes Peter", "Darlan Gusso"]}, {"n": "6.07", "a": "Clara Soares de Souza", "t": "Characterization of rBCG-LTAK63-induced responses in murine macrophage models", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Bianca da Silva Almeida", "Leila Sawada"]}, {"n": "6.09", "a": "Sthefany Alves Pereira", "t": "Recombinant BCG strain preserves BCG-induced trained immunity and supports heterologous protection", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Bianca da Silva Almeida", "Tânia Maria Manieri"]}, {"n": "6.11", "a": "Sophia Theodoro de Moura", "t": "Solubilization studies of CyaA-PspA proteins for the development of vaccines against Streptococcus pneumoniae.", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Hernan Hermes Monteiro da Costa", "Orlando Garcia Ribeiro Filho"]}, {"n": "6.12", "a": "Caio Toshio Yusuka", "t": "Pneumococcal extracellular vesicles (pEVs) as a vaccine formulation: The role of the ZmpB metalloprotease and the TCS05 two-component system", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Daniela Luz Hessel da Cunha", "Darlan Gusso"]}, {"n": "6.13", "a": "Mayara Barufke da Cunha", "t": "Evaluation of Trained Immunity in Human Monocytes Induced by the rBCG-LTAK63 Vaccine", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Orlando Garcia Ribeiro Filho", "Tânia Maria Manieri"]}, {"n": "6.14", "a": "Henrique Machado Pires", "t": "Immunogenic profile of liposome-encapsulated LigA and LigB domains from Leptospira interrogans", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Daniela Luz Hessel da Cunha", "Nancy Starobinas"]}, {"n": "6.15", "a": "Giovanni Andreu Leite", "t": "CHICKEN EMBRYONATED EGG BASED ASSAY FOR POTENCY EVALUATION OF EQUINE POLYCLONAL FAB’2 DEVELOPED AGAINST PANDEMIC FLU", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Carla Lima da Silva", "Orlando Garcia Ribeiro Filho"]}, {"n": "6.16", "a": "Graziele Dias Ferreira", "t": "Immunomodulatory effect of Bothrops alternatus venom fractions", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Hernan Hermes Monteiro da Costa", "Leila Sawada"]}, {"n": "6.17", "a": "Cyntia Silva de Oliveira", "t": "LIPOSOMAL CO-DELIVERY OF HPV L2 AND E6 SYNTHETIC PEPTIDES INDUCES SAFE AND IMMUNOGENIC RESPONSES IN MICE", "c": "Pós-doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Elizabeth Angelica Leme Martins", "Viviane Maimoni Gonçalves"]}, {"n": "6.18", "a": "Amanda Mota Ribeiro Maioral Coelho", "t": "Development of an anti-idiotype monoclonal antibody for use in preclinical and clinical trials", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Carla Lima da Silva", "Nancy Starobinas"]}, {"n": "6.19", "a": "Nicolle Welsch Roncatti", "t": "Generation of antibody-secreting and memory cells after CoronaVac immunization in mice selected for differential antibody production capacity", "c": "Especialização", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Laura Maria Alcântara", "Viviane Maimoni Gonçalves"]}, {"n": "6.21", "a": "Adriano Palharini de Araújo", "t": "Characterization of protective antigens in pneumococcal extracellular vesicles using knockouts and proteomic analysis", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Carla Lima da Silva", "Orlando Garcia Ribeiro Filho"]}, {"n": "6.22", "a": "Vítor dos Santos Alves", "t": "AN AI-GUIDED MULTIEPITOPE PNEUMOCOCCAL VACCINE CANDIDATE REVEALS T-CELL SIGNATURES LINKED TO PROTECTION AGAINST HUMAN CARRIAGE", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Daniela Luz Hessel da Cunha", "Elizabeth Angelica Leme Martins"]}, {"n": "6.25", "a": "Bárbara de Rezende Gonçalves", "t": "Crotoxin as a modulator of colorectal cancer associated with ulcerative colitis in mice selected for acute inflammation.", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Daniela Luz Hessel da Cunha", "Laura Maria Alcântara"]}, {"n": "6.26", "a": "Gabriela Rodrigues Rocha", "t": "Analysis of Obesity and Antibody Responses in Mice Selected for Minimal or Maximal Acute Inflammatory Responses: Effects of Diet", "c": "Especialização", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Kleber Silva Ribeiro", "Leila Sawada"]}, {"n": "6.29", "a": "Giulia Mencarini Reinhardt", "t": "Development of a Recombinant Adeno-Associated Virus-based Vaccine Against Chikungunya Disease: Initial Findings", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Daniela Luz Hessel da Cunha", "Darlan Gusso"]}, {"n": "6.31", "a": "Luiza Naemi Koga Zapotoski", "t": "Terpenoid-Rich Geopropolis Attenuates Inflammatory Responses Driven by LPS and Bothrops jararaca Venom in in vitro Cell Models", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Darlan Gusso", "Laura Maria Alcântara"]}, {"n": "6.33", "a": "Marina Ferreira da Silva", "t": "Immunostimulatory effect of low molecular weight fraction from Bothrops jararacussu venom", "c": "Doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Darlan Gusso", "Hernan Hermes Monteiro da Costa"]}, {"n": "6.39", "a": "Gustavo Rocha Dias", "t": "Potential activity of PDDA and DODAB cationic compounds as immunoadjuvant in conjugation with Ovalbumin", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Nancy Starobinas", "Viviane Maimoni Gonçalves"]}, {"n": "6.45", "a": "Daniela Cajado de Oliveira Souza Carvalho", "t": "Characterization of seasonal trivalent influenza vaccine formulated with different ratios (v/v) of squalene containing IB160 adjuvant in one- or two-vial presentations", "c": "Especialização", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Bianca da Silva Almeida", "Carla Lima da Silva"]}, {"n": "6.50", "a": "Leonel Ives Montealegre Sánchez", "t": "Multiparametric Flow Cytometry Platform for Detecting Influenza-Specific Cellular Immunity in Cryopreserved Human PBMCs", "c": "Pós-doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Elizabeth Angelica Leme Martins", "Orlando Garcia Ribeiro Filho"]}, {"n": "6.55", "a": "Ana Carolina Escote Ferraz", "t": "Chikungunya Pseudovirus Neutralization Assay for the Analysis of Protective Humoral Immunity.", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Bianca da Silva Almeida", "Nancy Starobinas"]}, {"n": "6.57", "a": "Lázaro Moreira Marques Neto", "t": "Dose and Route of rBCG-LTAK63 Immunization Determine Protective Efficacy and Pathological Outcome in Tuberculosis", "c": "Pós-doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Carla Lima da Silva", "Laura Maria Alcântara"]}, {"n": "6.58", "a": "Helio Junji Shimozako", "t": "Preliminary results on mathematical modelling of bird flu dynamics: evaluation of potential control strategies", "c": "Pós-doutorado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Tânia Maria Manieri", "Viviane Maimoni Gonçalves"]}, {"n": "6.68", "a": "Lucas Dario Ferreira Santos", "t": "Spatio-temporal analysis of vaccination coverage among Indigenous populations across Special Indigenous Health Districts (DSEIs) in Brazil, 2014–2025", "c": "Mestrado", "tema": "6. Immunology and Vaccines", "tn": "6", "dia": "Dia 2 - 03/12", "aloc": ["Laura Maria Alcântara", "Nancy Starobinas"]}, {"n": "7.01", "a": "Vinícius Maranhão Marques", "t": "Tsh (Temperature-sensitive hemagglutinin) toxin from extraintestinal pathogenic Escherichia coli and its possible interference with the coagulation cascade", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Miriam Dibo", "Lázaro Moreira Marques Neto"]}, {"n": "7.02", "a": "Paulo Cesar Gomes Vieira", "t": "Possible involvement of Sat (Secreted autotransporter toxin) in phagocytosis evasion and inflammatory response induction during extrainstestinal Escherichia coli (ExPEC) infection", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Miriam Dibo", "Lázaro Moreira Marques Neto"]}, {"n": "7.03", "a": "Agatha Fischer Carvalho", "t": "Autophagy and stress-responsive long non-coding RNAs as new putative antischistosomal targets in Schistosoma mansoni", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Josefa Bezerra da Silva", "Isabela Carvalho Brcko"]}, {"n": "7.07", "a": "Maitê Gomes Nogueira Coelho", "t": "Marine Sponge-Associated Bacteria from the Fernando de Noronha Archipelago: A Source of Metabolites with Anti-Trypanosoma cruzi Potential", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Josefa Bezerra da Silva", "Svetoslav Nanev Slavov"]}, {"n": "7.08", "a": "Gabriel de Barros Corrêa", "t": "Production of complement components by the 5637- cell line exposed to Escherichia coli preparations containing the plasmid-encoded toxin (Pet)", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Aryene Goes Trezena", "Isabela Carvalho Brcko"]}, {"n": "7.09", "a": "Victória Beatriz Camilo", "t": "Enteroaggregative Escherichia coli causing bloodstream infections in Brazil: a genotypic and phenotypic characterization", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Bianca Carla Silva Campitelli de Barros", "Svetoslav Nanev Slavov"]}, {"n": "7.10", "a": "Letícia Vasconcelos de Oliveira", "t": "Marine Alkaloid Ascididemin as a Synthetic Analogue with Antitrypanosomal Activity", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Bianca Carla Silva Campitelli de Barros", "Kátia Andrea de Menezes Torres"]}, {"n": "7.11", "a": "Katharyne Chinaia", "t": "Evaluation of the lipoproteins MalX and PrsA as virulence factors of Streptococcus pneumoniae", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Aryene Goes Trezena", "Rita de Cássia Ruiz"]}, {"n": "7.12", "a": "Katie Cristina Takeuti Riciluca", "t": "Taxonomic Re-evaluation of Legacy Bacterial Strains using MALDI-TOF MS: Curating a Microorganism Collection", "c": "Pós-doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Aryene Goes Trezena", "Rita de Cássia Ruiz"]}, {"n": "7.13", "a": "Aldry Ramos Menezes", "t": "MARINE CORALS: A PROMISING SOURCE OF NEW ANTI-TRYPANOSOMA CRUZI COMPOUNDS", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Aryene Goes Trezena", "Miriam Dibo"]}, {"n": "7.15", "a": "Maria Eduarda Naomi Vieira Oi", "t": "Expanding the understanding of virulence determinants in Leptospira", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Bianca Carla Silva Campitelli de Barros", "Svetoslav Nanev Slavov"]}, {"n": "7.17", "a": "João Victor do Carmo Naves", "t": "PROTEOMIC ANALYSIS OF KIDNEYS FROM HAMSTERS INFECTED WITH Leptospira interrogans", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Kátia Andrea de Menezes Torres", "Lázaro Moreira Marques Neto"]}, {"n": "7.18", "a": "Thamires Bragança Paduam Gonçalves", "t": "Advanced Glycation End-Products Exacerbates Chikungunya Virus Infection and Modulates Neurite Dynamics in Human Sensory Neurons", "c": "Doutorado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Aryene Goes Trezena", "Isabela Carvalho Brcko"]}, {"n": "7.19", "a": "Kaique Ferrari Miranda", "t": "Efficacy of the antimicrobial fraction FK-1000 against extraintestinal strains of Escherichia coli.", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Bianca Carla Silva Campitelli de Barros", "Lázaro Moreira Marques Neto"]}, {"n": "7.21", "a": "Pedro Henrique Yanaze Brolacci", "t": "Study of chemical signaling and interaction between the microbiota and the gastrointestinal and nervous axes using different cell cultures", "c": "Mestrado", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Josefa Bezerra da Silva", "Kátia Andrea de Menezes Torres"]}, {"n": "7.22", "a": "STEFANI AKEMI YAMAZAKI", "t": "Inhibitory Effect of Milk Kefir-Derived Antimicrobial Fraction (FK-1,000) on Taq DNA Polymerase Activity", "c": "Especialização", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Bianca Carla Silva Campitelli de Barros", "Svetoslav Nanev Slavov"]}, {"n": "7.25", "a": "Barbara Silva Barbosa", "t": "Epidemiological profile and spatiotemporal distribution of confirmed leptospirosis cases in the municipality of São Paulo, 2007 to 2025, from a One Health perspective", "c": "Especialização", "tema": "7. Microorganisms", "tn": "7", "dia": "Dia 3 - 04/12", "aloc": ["Rita de Cássia Ruiz", "Svetoslav Nanev Slavov"]}, {"n": "8.01", "a": "João Pedro Gaspar Inacio", "t": "Heterologous Production of Pathogenic Leptospira interrogans Putative Virulence Factors in Saprophytic L. biflexa", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Giselle Pidde Marques Porto", "Mario Andres Rodriguez Pineda"]}, {"n": "8.02", "a": "Letícia de Oliveira Marinho da Silva", "t": "Influence of Different SBA-15 Functionalizations on Immune Responses Induced by Oral or Subcutaneous Immunization with the C Fragment of Tetanus Toxin", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Enéas de Carvalho", "Vanessa Rioli Lopes Ferraz"]}, {"n": "8.04", "a": "Sthephanye Katherine Ferreira Gomes", "t": "Purification and characterization of Zika virus-like particles produced by Baculovirus Expression Vector System in insect cells", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Eliana Nakano", "Vanessa Rioli Lopes Ferraz"]}, {"n": "8.05", "a": "Rafael Pereira Barbosa Lopes Garcia", "t": "Cloning and Expression of CDR regions from a Monoclonal Antibody against Bothropic Serine Proteases: Supporting Snakebite Therapeutic Sera", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Enéas de Carvalho", "Paula Cristiane Pohl"]}, {"n": "8.06", "a": "Melissa Arruda Vieira", "t": "Sequence Diversity and Reactivity Analysis of Recombinant Anti-Tim-3 Nanobodies", "c": "Pós-doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Gessica Sabrina de Assis Silva", "Vanessa Rioli Lopes Ferraz"]}, {"n": "8.07", "a": "Caroline Romeiro Florêncio", "t": "Precision Nanomedicine for Shiga Toxin Neutralization: Gold Nanoparticles as Carriers of Antibody Fragments", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Eliana Nakano", "Giselle Pidde Marques Porto"]}, {"n": "8.08", "a": "Ana Bárbara Nunes", "t": "Leptospira LIC_11903 Protein: Host Component Binding, Epithelial Cell Interaction, and Detection Across Leptospiral Species", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Carlos De Ocesano Pereira", "Patrícia Pereira Duzi Carvalho"]}, {"n": "8.10", "a": "Beatriz Galassi Braga", "t": "Evaluation of membrane filtration and tangential flow ultrafiltration for the purification of West Nile Virus-Like Particles", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Lilian Rumi Tsuruta", "Paula Andreia Lucas Calabria"]}, {"n": "8.11", "a": "Izadora Dillis Faccin", "t": "Conservation and gene expression of the endogenous CRISPR/Cas system in mycobacteria", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Enéas de Carvalho", "Giselle Pidde Marques Porto"]}, {"n": "8.12", "a": "Karen Cristina Dallaqua da Silva", "t": "Selenium-Mygalin Nanoparticles: A Potent Antibacterial Alternative", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Carlos De Ocesano Pereira", "Luiz Gustavo Ribeiro"]}, {"n": "8.14", "a": "Leticia Piazentin Dantas", "t": "Optimization of Recombinant Baculovirus Stock Production for Mayaro VLPs: Influence of Harvest Timing on Viral Titer.", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Miriam Dibo", "Vítor dos Santos Alves"]}, {"n": "8.17", "a": "Ana Lúcia Macedo Barbosa", "t": "Obtaining extracellular vesicles from in vitro eukaryotic cell cultures and analyzing their interaction with Escherichia coli samples", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Patrícia Pereira Duzi Carvalho", "Vítor dos Santos Alves"]}, {"n": "8.18", "a": "Ana Paula Palacios Rodriguez", "t": "From Genome Mining to Bioactivity: Cryptic Antimicrobial Peptides of Bacillus amyloliquefaciens BS4", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Luiz Gustavo Ribeiro", "Paula Cristiane Pohl"]}, {"n": "8.21", "a": "Lais Gomes da Silva", "t": "Bioactive Peptides from Tityus serrulatus Venom: Functional Characterization and Therapeutic Analog Development", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Fernanda D'Amélio", "Lilian Rumi Tsuruta"]}, {"n": "8.22", "a": "Bruno Botega Foltran", "t": "Expression of two LRR proteins from Leptospira interrogans in Escherichia coli and L. biflexa, and CRISPRi-mediated gene silencing", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Enéas de Carvalho", "Patricia Bianca Clissa"]}, {"n": "8.23", "a": "Ana Beatriz Silva Rodrigues Ribeiro", "t": "Toxicity assessment of intracellular peptides Pep5 and EL28 using zebrafish (Danio rerio) embryos", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Gessica Sabrina de Assis Silva", "Paula Cristiane Pohl"]}, {"n": "8.25", "a": "Vitória de Almeida Peres Aiex", "t": "Adaptation of the rBCG-LTAK63 strain to a protein-free defined medium for production of a novel tuberculosis vaccine candidate", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Adriana Rios Lopes", "Mario Andres Rodriguez Pineda"]}, {"n": "8.26", "a": "Julia Reis Torres", "t": "COMPARISON OF CELL SEPARATION METHODS FOR rBCG-S1PT PRODUCTION PROCESS IN BIOREACTORS", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Mario Andres Rodriguez Pineda", "Vítor dos Santos Alves"]}, {"n": "8.27", "a": "Giovana Maffei Rodriguez", "t": "Synergistic effect of Migalin on the in vitro enhancement of the bactericidal activity of antibiotics.", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Gessica Sabrina de Assis Silva", "Lilian Rumi Tsuruta"]}, {"n": "8.29", "a": "Guilherme Yamatogue Domênico Pinto", "t": "In silico analyses of recombinant MEG-4.1/MEG-4.2 fusion proteins from Schistosoma mansoni for vaccine development", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Paula Cristiane Pohl", "Roberta Ferreira Leite"]}, {"n": "8.30", "a": "Natalia Henrique de Sousa Coelho", "t": "PRODUCTION AND PURIFICATION OF RECOMBINANT MULTI-EPITOPE ANTIGENS OF STREPTOCOCCUS PNEUMONIAE", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Patrícia Pereira Duzi Carvalho", "Paula Andreia Lucas Calabria"]}, {"n": "8.31", "a": "Elizabeth Bartok de Almeida", "t": "Attenuation of the antiviral response and apoptotic pathways mediated by CRISPR/Cas9: A strategy for enhancing Influenza virus titers in a cell-based platform", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Eliana Nakano", "Patricia Bianca Clissa"]}, {"n": "8.32", "a": "Daniela de Sousa Garcia", "t": "Functional comparison of lipid nanoparticle-mediated delivery of conventional and self-amplifying mRNA encoding Zika virus structural proteins", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Fernanda D'Amélio", "Luiz Gustavo Ribeiro"]}, {"n": "8.34", "a": "Daniel Lopes Bendoraitis", "t": "Bioprospecting of Ilex paraguariensis A. St.-Hil. fruit extracts obtained by supercritical fluid extraction against Schistosoma mansoni", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Patrícia Pereira Duzi Carvalho", "Vítor dos Santos Alves"]}, {"n": "8.35", "a": "Sarah Araujo Amorim dos Santos", "t": "Employment of Plant-Based Essential Oils in the Control of the Schistosoma mansoni Cycle and Its Intermediate Host", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Ana Olivia de Souza", "Patricia Pereira Adriani"]}, {"n": "8.37", "a": "Amanda Beatriz da Silva Soares", "t": "Schistosomicidal potential of Desmarestia anceps Montagne, 1842: chemical characterization and evaluation against Schistosoma mansoni.", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Eliana Nakano", "Patricia Bianca Clissa"]}, {"n": "8.38", "a": "Kédina Rafaela Santana", "t": "Assessment of Immune Responses Elicited by H5 mRNA-LNP Vaccine Candidates in Human Tonsil Organoids", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Lilian Rumi Tsuruta", "Mario Andres Rodriguez Pineda"]}, {"n": "8.39", "a": "Luis Giovani de Oliveira Guardalini", "t": "Non-clinical analysis of virus-like particles (VLP) containing SARS-CoV-2 vaccine antigens", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Luiz Gustavo Ribeiro", "Rita de Cássia Ruiz"]}, {"n": "8.40", "a": "Ana Clara da Silva Teixeira Santos", "t": "Role of curli fimbriae in the gut-brain axis interaction and biofilm formation in enteropathogenic E. coli samples.", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Carlos De Ocesano Pereira", "Paula Andreia Lucas Calabria"]}, {"n": "8.41", "a": "Gabriella da Cunha", "t": "Recombinant rabies virus glycoprotein synthesis for monoclonal antibodies selection", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Alex Ranieri Jeronimo Lima", "Paula Andreia Lucas Calabria"]}, {"n": "8.42", "a": "Viviane Maimoni Gonçalves", "t": "Protein-refolding methodology to identify optimal conditions: refolding a Schistosoma mansoni antigen fused to rhizavidin", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Adriana Rios Lopes", "Ana Olivia de Souza"]}, {"n": "8.46", "a": "Vanessa Gonçalves Santos", "t": "Development of a vaccine platform based on chimeras of immunodominant peptides carried by VLP, produced in microorganisms", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Alex Ranieri Jeronimo Lima", "Vanessa Rioli Lopes Ferraz"]}, {"n": "8.48", "a": "Bryan De Lucca Botelho Oliveira", "t": "OPTIMIZATION OF LIPID NANOPARTICLE FORMULATION VIA MICROFLUIDIC MIXING", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Ana Olivia de Souza", "Lilian Rumi Tsuruta"]}, {"n": "8.49", "a": "Ronaldo Moraes Preto", "t": "Rhizavidin-biotin mediated display of Schistosoma mansoni chimeric antigen on outer membrane vesicles (OMVs) as vaccine strategy", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Miriam Dibo", "Vanessa Rioli Lopes Ferraz"]}, {"n": "8.50", "a": "Andreza Rodrigues Ueoka", "t": "Study on the Implementation of 300 kDA Tangencial Flow Filtration (TFF) in the Purification Steps of Inactivated Zika Virus", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Patricia Bianca Clissa", "Patrícia Pereira Duzi Carvalho"]}, {"n": "8.52", "a": "Mayara de Oliveira Cavalcante", "t": "Mygalin modulates macrophage activation induced by the combination of TLR4 and TLR7/8 receptor agonists", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Gessica Sabrina de Assis Silva", "Roberta Ferreira Leite"]}, {"n": "8.53", "a": "Bruna de Sousa Melo", "t": "Development and Characterization of a VHH-APEX2 Fusion Protein for Stx2 Detection", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Eliana Nakano", "Patricia Pereira Adriani"]}, {"n": "8.55", "a": "Flávia Ferreira Barbosa", "t": "Challenge in Scaling Up Production Parameters from T-flasks to Fixed-Bed Bioreactors.", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Fernanda D'Amélio", "Giselle Pidde Marques Porto"]}, {"n": "8.56", "a": "Emilly Costa de Oliveira", "t": "Development and Characterization of Anti-NS1 Nanobodies for Early Dengue Diagnosis", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Adriana Rios Lopes", "Ana Olivia de Souza"]}, {"n": "8.57", "a": "Luis Henrique Façanha Paula", "t": "Identification and molecular characterization of gene sequences from anti-dengue antibody-producing hybridomas", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Alex Ranieri Jeronimo Lima", "Fernanda D'Amélio"]}, {"n": "8.60", "a": "Elton Roger da Silva Ostetti", "t": "Genome-wide identification of 599 candidate ubiquitous chromatin opening elements and the sequence grammar that defines them", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Giselle Pidde Marques Porto", "Patricia Pereira Adriani"]}, {"n": "8.61", "a": "Yasmin Vieira Braida", "t": "CHEMICAL CHARACTERIZATION AND IMMUNOMODULATORY POTENTIAL OF Scaptotrigona aff. postica PROPOLIS AGAINST MEASLES VIRUS INFECTION", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Adriana Rios Lopes", "Carlos De Ocesano Pereira"]}, {"n": "8.62", "a": "PABLO DE PAULA MACENA", "t": "Strategies for optimizing the production of the VapC2 toxin from the VapBC module of Leptospira interrogans serovar Copenhageni", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Mario Andres Rodriguez Pineda", "Paula Cristiane Pohl"]}, {"n": "8.64", "a": "Lucas Gomes Bezerra", "t": "In silico analysis and production of the LIC_10831 protein from Leptospira interrogans serovar Copenhageni", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Alex Ranieri Jeronimo Lima", "Luiz Gustavo Ribeiro"]}, {"n": "8.67", "a": "Eliane Dudzevicius", "t": "Gene Silencing in Trypanosoma cruzi: Establishing the CRISPR-Cas13d System – Construction of Expression Vectors", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Rita de Cássia Ruiz", "Roberta Ferreira Leite"]}, {"n": "8.68", "a": "Aline Dias de Almeida", "t": "Comparison of different DEAE-based chromatographic supports for the optimization of an intermediate purification step in the production of recombinant Hepatitis B vaccine", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Carlos De Ocesano Pereira", "Patricia Bianca Clissa"]}, {"n": "8.74", "a": "Stella Siola Fiorotti", "t": "Proteomic Convergence of Endothelial Responses to SARS-CoV-2 and Recombinant Spike Subunits S1 and S2 in HUVECs", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Alex Ranieri Jeronimo Lima", "Ana Olivia de Souza"]}, {"n": "8.83", "a": "Bruno Miranda de Almeida", "t": "Recombinant Production of a Serpin inhibitor Identified in Simulium pertinax", "c": "Especialização", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Josefa Bezerra da Silva", "Roberta Ferreira Leite"]}, {"n": "8.87", "a": "Ronaldo Maciel Marques", "t": "Production of the antimicrobial fraction FK-1000 by kefir grains of different origins", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Adriana Rios Lopes", "Paula Andreia Lucas Calabria"]}, {"n": "8.90", "a": "Camila Maria Lúcia da Silva", "t": "Strategies for Amplifying Recombinant Baculovirus Stocks in the Production of Chikungunya Virus-Like Particles (VLPs)", "c": "Mestrado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Gessica Sabrina de Assis Silva", "Vítor dos Santos Alves"]}, {"n": "8.93", "a": "Michelli Ramires Teixeira", "t": "Temporal Profiling of eGFP Expression and EV-Associated Cargo in HEK293T Cells to Define EV Collection Timing", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Josefa Bezerra da Silva", "Patricia Pereira Adriani"]}, {"n": "8.94", "a": "Gabriel Correia Lima", "t": "In vivo expression of anti-PD-L1 antibodies using mRNA encapsulated in lipid nanoparticles", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Enéas de Carvalho", "Roberta Ferreira Leite"]}, {"n": "8.95", "a": "Lucyana Keity Santana Silva", "t": "Pertinaxin: Functional and biochemical characterization of a salivary Kunitz-type protease inhibitor from Simulium pertinax", "c": "Doutorado", "tema": "8. Biotechnology", "tn": "8", "dia": "Dia 3 - 04/12", "aloc": ["Fernanda D'Amélio", "Patricia Pereira Adriani"]}, {"n": "9.01", "a": "Mariana Loterio-Silva", "t": "The RNAP III Transcription Complex in Trypanosoma cruzi: Dynamics of RPC4 and Tfc1 Across the Cell Cycle and Metacyclogenesis", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Kátia Andrea de Menezes Torres", "Tamires Cunha Almeida"]}, {"n": "9.02", "a": "Artur da Paixão Corrêa", "t": "EXPLORING THE ROLE OF CRK1 IN THE MORPHOLOGY AND METACYCLOGENESIS OF Trypanosoma cruzi", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Carlos Frederico Lima Gonçalves", "Geonildo Rodrigo Disner"]}, {"n": "9.03", "a": "Aletícia Batista Pantoja", "t": "Functional characterization and cellular localization profile of the kinase CRK3 during the cell cycle of Trypanosoma cruzi", "c": "Mestrado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Carlos Frederico Lima Gonçalves", "Mariana Barbosa de Souza Rizzo"]}, {"n": "9.04", "a": "Beatriz Barreto Alonso", "t": "In Vitro Effect of Lonomia obliqua Venom-Derived Peptide on Human Osteoclast Differentiation", "c": "Mestrado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Ana Paula de Jesus Menezes", "Mariana Barbosa de Souza Rizzo"]}, {"n": "9.05", "a": "Giselle Pessanha Pessoa", "t": "Morphometric characterization of fibroblast outgrowth in Bothrops jararaca and B. insularis: advances in biobanking and induced pluripotent stem cell (iPSC) technologies", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Amanda Teixeira de Melo", "Simone Guedes Calderano"]}, {"n": "9.06", "a": "Percy Omar Tullume Vergara", "t": "Understanding the 3D genomic architecture of Trypanosoma cruzi Dm28c epimastigote and metacyclic trypomastigote stages using Hi-C analysis", "c": "Pós-doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Geonildo Rodrigo Disner", "Tamires Cunha Almeida"]}, {"n": "9.07", "a": "Évelin Mariani Gonçalves", "t": "Is Wee1 the Only One? Conserved functions and new insights into inhibitory CRK regulation in Trypanosoma cruzi", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Amanda Teixeira de Melo", "Isabela Carvalho Brcko"]}, {"n": "9.08", "a": "Bruna de Oliveira Policiquio", "t": "EVALUATION OF BDNF KNOCKOUT VIA CRISPR/Cas9 IN HUMAN DENTAL PULP STEM CELLS", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Carlos Frederico Lima Gonçalves", "Mariana Barbosa de Souza Rizzo"]}, {"n": "9.09", "a": "Elisa Hiromi Shiga", "t": "INTEGRATED EVALUATION OF INFLAMMATORY PROFILE AND BIOCOMPATIBILITY OF CELLULAR DERIVATIVES, BOTULINUM TOXIN, AND BIOACTIVE FRACTIONS IN SKIN COCULTURE", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Carlos Frederico Lima Gonçalves", "Simone Guedes Calderano"]}, {"n": "9.11", "a": "Isabela de Souza Pereira", "t": "Standardization and characterization of HEK293T extracellular vesicles in serum-free culture for drug delivery", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Mariana Barbosa de Souza Rizzo", "Simone Guedes Calderano"]}, {"n": "9.12", "a": "Gessica Sabrina de Assis Silva", "t": "Advanced Glycation End-Products Impair Neuronal Integrity and Function in Sensory-like Neurons and Sensorimotor Organoids", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Geonildo Rodrigo Disner", "Simone Guedes Calderano"]}, {"n": "9.14", "a": "Samira Emanuela María Vieira", "t": "DNA Barcoding of Brazilian Snakes: Institutional Collections Bridging Gaps in Public Reference Libraries", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Ana Paula de Jesus Menezes", "Geonildo Rodrigo Disner"]}, {"n": "9.16", "a": "Giovanna de Arruda Caires", "t": "Direct endotoxin and cytokine challenges fail to trigger amyloid pathology in differentiated neurons.", "c": "Doutorado", "tema": "9. Cellular Biology and Genetic", "tn": "9", "dia": "Dia 3 - 04/12", "aloc": ["Amanda Teixeira de Melo", "Ana Paula de Jesus Menezes"]}, {"n": "10.01", "a": "Gabriel Fujino Cerantola", "t": "EPIDEMIOLOGICAL MONITORING CHALLENGES OF ARBOVIRUSES IN EQUIDS IN BRAZIL", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Maria Cristina Breno", "Silvia Regina Travaglia Cardoso"]}, {"n": "10.02", "a": "Ludia Barboza Leite", "t": "Arboviruses Flying Over Brazilian Territory: A Scoping Review of Arboviruses in Birds", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Camila Lorenz", "Rodrigo Maia Marques"]}, {"n": "10.03", "a": "Gabriella Viana Bienemann", "t": "First assessment of voluntary thermal maximum and estimates of thermal safety margins in the casque-headed tree frog (Nyctimantis pomba)", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Camila Lorenz", "Silvia Regina Travaglia Cardoso"]}, {"n": "10.04", "a": "Roberta Ferreira Leite", "t": "Efficiency assessment of different extenders in snake refrigerated sperm preservation using Chironius bicarinatus as an experimental model", "c": "Pós-doutorado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Tibilletti de Lara", "Sávio Stefanini Sant Anna"]}, {"n": "10.05", "a": "Karina Maria Pereira da Silva", "t": "Reproduction of the rarest Boidae in the Americas Corallus cropanii, the Jiboia-do-Ribeira", "c": "Pós-doutorado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Eletra de Souza", "Poliana Garcia Corrêa"]}, {"n": "10.06", "a": "Larissa Augusto de Oliveira", "t": "Analysis of Biomphalaria glabrata (Mollusca: Gastropoda) exposed to anionic surfactants in freshwater sediments", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Cristiane Schilbach Pizzutto", "Silvia Regina Travaglia Cardoso"]}, {"n": "10.07", "a": "Karen da Silva Santos", "t": "Sexual dimorphism in the cephalic morphology of Bothrops jararaca (Wied-Neuwied, 1824) offspring", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Camila Lorenz", "Maria Cristina Breno"]}, {"n": "10.08", "a": "Amanda Abreu Francisco", "t": "Ecotoxicological assessment of the antidepressant desvenlafaxine in the freshwater snail Biomphalaria glabrata (Say, 1818)", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Angela Rocio Nino Santisteban", "Jorge Tibilletti de Lara"]}, {"n": "10.09", "a": "Vitória Gomes de Souza", "t": "Identification Key for Brazilian Species of the Family Elapidae", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Angela Rocio Nino Santisteban", "Eletra de Souza"]}, {"n": "10.10", "a": "Karoline Rodrigues Ferreira", "t": "Investigating how toads eject poison: an integrative approach", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Angela Rocio Nino Santisteban", "Jorge Tibilletti de Lara"]}, {"n": "10.12", "a": "Juan Enrique Contardo Laclote", "t": "From camouflage to poison: Exploring defensive strategies in toads of the genus Rhinella", "c": "Doutorado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Cristiane Schilbach Pizzutto", "Katie Cristina Takeuti Riciluca"]}, {"n": "10.14", "a": "Andre Luiz dos Santos Mendes", "t": "Comparing the efficiency of poison squirting from the parotoid macroglands among cururu toads with varying levels of camouflage", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Poliana Garcia Corrêa", "Simone michaela Simons"]}, {"n": "10.15", "a": "Nicolas Venâncio de Moraes", "t": "Frequency of Shelter Use and Refuge-Seeking Behaviour in Cavia porcellus Housed in a Laboratory Animal Facility", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Cristiane Schilbach Pizzutto", "Rodrigo Maia Marques"]}, {"n": "10.16", "a": "João Victor Pereira Marques de Camargo", "t": "Cooperative Handling Through Positive Reinforcement Training for Voluntary Microchip Reading in Rhesus Macaques (Macaca mulatta) at the Butantan Institute.", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Eletra de Souza", "Rodrigo Salvador Bouzan"]}, {"n": "10.20", "a": "Yuri Alves Sanches", "t": "From Mortality to Diagnosis: Standardization of Spider Necropsy Using Phoneutria nigriventer as a Model", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Juan David Bayona Serrano", "Sávio Stefanini Sant Anna"]}, {"n": "10.21", "a": "Maria Letícia Fonseca Rafaldini", "t": "GROWTH RATES OF SOUTH AMERICAN RATTLESNAKES (Crotalus durissus) IN CAPTIVITY", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Juan David Bayona Serrano", "Maria Cristina Breno"]}, {"n": "10.22", "a": "Isabelly Vieira da Silva", "t": "Beyond the poison glands: the complex cutaneous poison release system in tree frogs", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Juan David Bayona Serrano", "Sávio Stefanini Sant Anna"]}, {"n": "10.24", "a": "Jasmine Moreira", "t": "Combat among Brazilian Snakes: Diversity of Behavioral Characters and a New Body Elevation Gradient", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Nathalia da Costa Galizio", "Rodrigo Salvador Bouzan"]}, {"n": "10.27", "a": "Leticia Paradinovic", "t": "Impact of venom extraction on the glands of venomous snakes of the genera Bothrops (pitvipers) and Crotalus (rattlesnakes)", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Katie Cristina Takeuti Riciluca", "Rodrigo Salvador Bouzan"]}, {"n": "10.30", "a": "Lucas Simões Lima", "t": "Evaluating environmental enrichment strategies for captive boid snakes across seasonal reproductive stages", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["JUAN CAMILO DIAZ RICAURTE", "Rodrigo Maia Marques"]}, {"n": "10.35", "a": "Nicole Souza Willers", "t": "Effect of environmental enrichment introduction on leukogram and serum corticosterone in rattlesnakes (Crotalus durissus terrificus) under an intensive bioterium System", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Katie Cristina Takeuti Riciluca", "Poliana Garcia Corrêa"]}, {"n": "10.38", "a": "Thais Lemos de Mattos", "t": "Evaluation of hematological, serum biochemical and hormonal parameters of Bothrops insularis maintained at the Museu Biológico of the Instituto Butantan", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Angela Rocio Nino Santisteban", "Poliana Garcia Corrêa"]}, {"n": "10.39", "a": "Matheus Pissarelli", "t": "Substrate use in juvenile rattlesnakes, Crotalus durissus, assessed through body contact and dwelling time", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Camila Lorenz", "Cristiane Schilbach Pizzutto"]}, {"n": "10.40", "a": "Marina Sardenberg Rotatori", "t": "Initial Standardization of the Body Condition Score (BCS) for Female Bothrops jararaca", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Eletra de Souza", "Rodrigo Maia Marques"]}, {"n": "10.42", "a": "Julia Mesquita Soares", "t": "Inside the Cloacal Gland: Exploring the Histological and Histochemical Features of Boa constrictor", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Katie Cristina Takeuti Riciluca", "Nathalia da Costa Galizio"]}, {"n": "10.43", "a": "Ariane Akemi Chinen", "t": "Comparative Analysis of Skin Secretions from Wild-Caught and Captive-Bred Nyctimantis brunoi Casque-Headed Tree Frog", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Tibilletti de Lara", "Sávio Stefanini Sant Anna"]}, {"n": "10.45", "a": "Bruno Araujo Sampaio", "t": "Experimental protocol for inducing increased follicular with 17β-estradiol in Bothrops jararaca females", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Camila Lorenz", "Juan David Bayona Serrano"]}, {"n": "10.46", "a": "Giovanni Perez Machado da Silveira", "t": "“The effect of dehydration on the preferred temperatures of snakes of the genus Bothrops (Viperidae: Crotalinae)”", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["JUAN CAMILO DIAZ RICAURTE", "Rodrigo Maia Marques"]}, {"n": "10.48", "a": "Leticia Amante Contiero Sena", "t": "Life before birth: Ultrasonographic landmarks of fetal positioning and motor development in mainland and endangered insular pit vipers.", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Maria Cristina Breno", "Rodrigo Salvador Bouzan"]}, {"n": "10.50", "a": "Isabela da Silva Pereira", "t": "Serum corticosterone quantification in red-tailed boas (Boa constrictor) under intensive husbandry: assay validation", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Jorge Tibilletti de Lara", "Silvia Regina Travaglia Cardoso"]}, {"n": "10.54", "a": "Kethellyn Nascimento Gonçalves", "t": "Activity patterns and reproductive behavior of Bothrops otavioi, a critically endangered snake, under ex situ conditions", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Maria Cristina Breno", "Silvia Regina Travaglia Cardoso"]}, {"n": "10.55", "a": "Vitória Mesquita Rodrigues", "t": "Chemical control of medically important scorpions in Brazil: an update on scientific evidence, limitations, and public health perspectives — a bibliographic review", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Cristiane Schilbach Pizzutto", "Eletra de Souza"]}, {"n": "10.56", "a": "Isabela Fernanda D'Aquanno Argonso", "t": "Taxonomic Study of Enoploctenus maculipes and Enoploctenus cyclothorax (Araneae: Ctenidae) in Brazil", "c": "Especialização", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Angela Rocio Nino Santisteban", "Simone michaela Simons"]}, {"n": "10.57", "a": "Wilian Barbosa Borges", "t": "Ecological traits associated with accidents caused by \"non-venomous\" snakes", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Poliana Garcia Corrêa", "Simone michaela Simons"]}, {"n": "10.58", "a": "Yanca Antunes Salomoni", "t": "THERMAL COMPENSATION OVERRIDES ACCLIMATION: SHIFTING THERMAL PREFERENCES IN ACCLIMATED NEOTROPICAL RATTLESNAKES (Crotalus durissus).", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Katie Cristina Takeuti Riciluca", "Simone michaela Simons"]}, {"n": "10.59", "a": "Nathie Mendes Batista", "t": "The effect of thermal acclimation on the preferred temperatures of snakes of the genus Bothrops (Serpentes: Crotalinae)", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["JUAN CAMILO DIAZ RICAURTE", "Simone michaela Simons"]}, {"n": "10.61", "a": "Gabriele da Silva Gouveia Oliveira", "t": "Reassessing Species Boundaries in the Bothrops atrox complex", "c": "Mestrado", "tema": "10. Animal Biology", "tn": "10", "dia": "Dia 2 - 03/12", "aloc": ["Juan David Bayona Serrano", "Sávio Stefanini Sant Anna"]}, {"n": "11.01", "a": "Maria Teresa Ghiuro Valentini Abdullatif", "t": "Case Report on the Workshop on Learning Based on the Use of Embroidery as a Mediation Strategy about the Jararaca-Ilhoa", "c": "Especialização", "tema": "11. Education and Science", "tn": "11", "dia": "Dia 1 - 02/12", "aloc": ["Olga Sofia Fabergé Alves", "Raissa Rocha Bombini"]}, {"n": "11.12", "a": "Simone Alves de Carvalho", "t": "Metrics in science outreach: models for assessing the effectiveness of communicating with different audiences", "c": "Especialização", "tema": "11. Education and Science", "tn": "11", "dia": "Dia 1 - 02/12", "aloc": ["Isabel de Fátima Correia Batista", "Olga Sofia Fabergé Alves"]}, {"n": "11.22", "a": "Fernanda Almeida Lopes", "t": "Application of Artificial Intelligence in Teaching Bioterium Rearing of Medically Important Mosquitoes", "c": "Especialização", "tema": "11. Education and Science", "tn": "11", "dia": "Dia 1 - 02/12", "aloc": ["Olga Sofia Fabergé Alves", "Raissa Rocha Bombini"]}, {"n": "11.23", "a": "Isabel de Morais Máximo", "t": "Science Outreach and Snakes Welfare: Digital Comic Usage for Improvement in the Relation Between Society and Ex Situ Conservation", "c": "Especialização", "tema": "11. Education and Science", "tn": "11", "dia": "Dia 1 - 02/12", "aloc": ["Larissa Gonzaga Santos Kiataki", "Olga Sofia Fabergé Alves"]}, {"n": "12.01", "a": "Marcelo Ribeiro Duarte", "t": "The Journal Memórias do Instituto Butantan (1918–1993): A Legacy for Herpetology", "c": "Mestrado", "tema": "12. Collections and Archives", "tn": "12", "dia": "Dia 1 - 02/12", "aloc": ["Gustavo Querodia Tarelow", "Raissa Rocha Bombini"]}, {"n": "12.11", "a": "Larissa Ferreira Da Silva", "t": "Integrative reassessment of Tantilla (Serpentes: Colubridae) at the Natural History Museum, London: taxonomic and nomenclatural implications", "c": "Mestrado", "tema": "12. Collections and Archives", "tn": "12", "dia": "Dia 1 - 02/12", "aloc": ["Gustavo Querodia Tarelow", "Raissa Rocha Bombini"]}, {"n": "13.01", "a": "Thamara Ayala Barros De Martino", "t": "AraBrasilis – A distribution and mapping platform for spider species recorded in Brazil", "c": "Especialização", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Camilla Bruno Di Nizo", "Lenita de Freitas Tallarico"]}, {"n": "13.02", "a": "Luiz Moreira Pereira Neto", "t": "iversity of mosquitoes (Diptera: Culicidae) of medical importance in urban areas and Atlantic Forest remnants of São Paulo", "c": "Doutorado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Lenita de Freitas Tallarico", "Nathalia da Costa Galizio"]}, {"n": "13.05", "a": "Júlia Carvalho Takatsu", "t": "Tropical Fowl Mite Ornithonyssus bursa (Berlese, 1888) (Mesostigmata: Macronyssidae): new records, host associations, and implications for avian-mite dermatitis in Brazil", "c": "Mestrado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Camilla Bruno Di Nizo", "Lenita de Freitas Tallarico"]}, {"n": "13.11", "a": "Ligia Grazziely dos Santos Amorim", "t": "Reproductive biology, intersexuality, and neonatal parameters in endemic island lanceheads (Bothrops spp.) from southeastern Brazil", "c": "Doutorado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Camilla Bruno Di Nizo", "JUAN CAMILO DIAZ RICAURTE"]}, {"n": "13.13", "a": "Gabriel Silveira Prado Alves", "t": "Defensive behavior in Dipsadidae: microhabitat matters more than body size", "c": "Mestrado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Camilla Bruno Di Nizo", "JUAN CAMILO DIAZ RICAURTE"]}, {"n": "13.14", "a": "Eletra de Souza", "t": "Movement patterns and habitat use of Neotropical pitvipers inform snakebite prevention", "c": "Doutorado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Lenita de Freitas Tallarico", "Nathalia da Costa Galizio"]}, {"n": "13.15", "a": "Juan Aquino Silva", "t": "Ex situ reproduction of Bothrops sazimai (Serpentes: Viperidae): a contribution to the conservation of a threatened species", "c": "Mestrado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Lenita de Freitas Tallarico", "Rodrigo Salvador Bouzan"]}, {"n": "13.16", "a": "Sophia Menezes de Azevedo", "t": "Characterization of the oral and cloacal virome of five species of insular pit vipers", "c": "Doutorado", "tema": "13. Biodiversity", "tn": "13", "dia": "Dia 1 - 02/12", "aloc": ["Camilla Bruno Di Nizo", "Nathalia da Costa Galizio"]}, {"n": "14.01", "a": "Pedro Leonardo Carvalho de Lima", "t": "Integration of computational approaches and quantitative analyses to decipher the 3D genome organization of Trypanosoma cruzi in infective and non-infective forms.", "c": "Doutorado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Geniana da Silva Gomes", "Isaac de Araujo Matos"]}, {"n": "14.02", "a": "Renata Maria Silva Teixeira", "t": "Network Pharmacology: Potential Therapeutic Targets of Melittin in Chronic Neuropathic Pain", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Isaac de Araujo Matos", "Murilo Sena Amaral"]}, {"n": "14.04", "a": "Samuel de Souza e Silva", "t": "In Silico and In Vitro Analysis of Melittin's Effect on Membranes and Its Regenerative Potential in Muscle Cells", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Helio Junji Shimozako", "Percy Omar Tullume Vergara"]}, {"n": "14.05", "a": "Maria Eduarda Sousa Helfstein", "t": "INCREASEANNO: A computational approach for increasing the number of genes annotated in bacterial genomes", "c": "Doutorado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Elizabeth Angelica Leme Martins", "Percy Omar Tullume Vergara"]}, {"n": "14.06", "a": "Gabriel Antunes Lima", "t": "Identification of Virulence-associated Antigens and Epitopes in Pseudomonas aeruginosa Using Genomics Analysis and Immunoinformatics", "c": "Especialização", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Helio Junji Shimozako", "Murilo Sena Amaral"]}, {"n": "14.07", "a": "Luis Felipe Bião Silveira", "t": "Epitope Mapper: an in-terminal immunoinformatics workbench integrating AI-based structural and epitope prediction", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Helio Junji Shimozako", "Murilo Sena Amaral"]}, {"n": "14.08", "a": "Gabriel de Souza Esteves", "t": "Identification and in silico prioritization of peptides potentially generated by the digestion of human proteins by bacterial enzymes", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Cristina Mendes Peter", "Isaac de Araujo Matos"]}, {"n": "14.10", "a": "Gabriel Sanchez e Souza", "t": "Generative Artificial Intelligence and Machine Learning Applied to Antibacterial Peptide Design Against ESKAPE Pathogens", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Isaac de Araujo Matos", "Percy Omar Tullume Vergara"]}, {"n": "14.11", "a": "Beatriz Martins Buchignani", "t": "Exploratory metagenomic characterization of spider-associated microbiomes using RNA-seq: implications for One Health", "c": "Especialização", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Helio Junji Shimozako", "Percy Omar Tullume Vergara"]}, {"n": "14.12", "a": "Joyce Araujo de Oliveira", "t": "EPITOPE-BASED STRATEGY FOR THE DIFFERENTIAL AND SPECIFIC DIAGNOSIS OF DENGUE", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Geniana da Silva Gomes", "Murilo Sena Amaral"]}, {"n": "14.13", "a": "DANIEL CAMILO TEIXEIRA", "t": "Deep venom gland transcriptomic data mining revealed new Crotoxin B enzymatic subunit isoform in Crotalus durissus terrificus.", "c": "Especialização", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Geniana da Silva Gomes", "Helio Junji Shimozako"]}, {"n": "14.15", "a": "Igor Santana Ribeiro", "t": "Genomic evolution and phylodynamics of influenza A(H1N1)pdm09 across vaccination periods in São Paulo, Brazil", "c": "Doutorado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Geniana da Silva Gomes", "Murilo Sena Amaral"]}, {"n": "14.16", "a": "KAROLLINE MONTEIRO VIEIRA DA SILVA", "t": "Identification and Annotation of Alternative Splicing in Schistosoma mansoni Microexon Genes Using a Microexon-Focused Transcript Mapping Pipeline", "c": "Doutorado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Cristina Mendes Peter", "Percy Omar Tullume Vergara"]}, {"n": "14.17", "a": "Julia Remiro Esper", "t": "Development of Synthetic Binders for Immunotherapy: From De Novo", "c": "Mestrado", "tema": "14. Bioinformatics", "tn": "14", "dia": "Dia 1 - 02/12", "aloc": ["Geniana da Silva Gomes", "Isaac de Araujo Matos"]}];
+const AVALIADORES = ["Adriana Rios Lopes", "Alex Ranieri Jeronimo Lima", "Amanda Teixeira de Melo", "Ana Leonor Abrahão Nencioni Soares", "Ana Olivia de Souza", "Ana Paula de Jesus Menezes", "Angela Rocio Nino Santisteban", "Aryene Goes Trezena", "Bianca Carla Silva Campitelli de Barros", "Bianca Cestari Zychar", "Bianca da Silva Almeida", "Camila Lorenz", "Camilla Bruno Di Nizo", "Carla Lima da Silva", "Carlos De Ocesano Pereira", "Carlos Frederico Lima Gonçalves", "Cristiane Schilbach Pizzutto", "Cristina Mendes Peter", "Daniela Luz Hessel da Cunha", "Darlan Gusso", "Eletra de Souza", "Eliana Nakano", "Elizabeth Angelica Leme Martins", "Emidio Beraldo Neto", "Enéas de Carvalho", "Fernanda D'Amélio", "Fernanda Faria", "Fernando Antonio Moreira Petri", "Geniana da Silva Gomes", "Geonildo Rodrigo Disner", "Gessica Sabrina de Assis Silva", "Giselle Pidde Marques Porto", "Gustavo Querodia Tarelow", "Helio Junji Shimozako", "Hernan Hermes Monteiro da Costa", "Hugo Vigerelli de Barros", "Isaac de Araujo Matos", "Isabel de Fátima Correia Batista", "Isabela Carvalho Brcko", "Jorge Luiz Dallazen", "Jorge Tibilletti de Lara", "José Rafael de Almeida", "Josefa Bezerra da Silva", "JUAN CAMILO DIAZ RICAURTE", "Juan David Bayona Serrano", "Karen de Morais Zani", "Kátia Andrea de Menezes Torres", "Katie Cristina Takeuti Riciluca", "Kleber Silva Ribeiro", "Larissa Gonzaga Santos Kiataki", "Laura Maria Alcântara", "Lázaro Moreira Marques Neto", "Leijiane Figueira de Sousa", "Leila Sawada", "Lenita de Freitas Tallarico", "Leonel Ives Montealegre Sánchez", "Lilian Rumi Tsuruta", "Luiz Gustavo Ribeiro", "Maria Cristina Breno", "Mariana Barbosa de Souza Rizzo", "Mario Andres Rodriguez Pineda", "Miriam Dibo", "Mônica Lopes Ferreira", "Murilo Sena Amaral", "Nancy Oguiura", "Nancy Starobinas", "Nathalia da Costa Galizio", "Olga Sofia Fabergé Alves", "Orlando Garcia Ribeiro Filho", "Patricia Bianca Clissa", "Patricia Pereira Adriani", "Patrícia Pereira Duzi Carvalho", "Paula Andreia Lucas Calabria", "Paula Cristiane Pohl", "Percy Omar Tullume Vergara", "Poliana Garcia Corrêa", "Raissa Rocha Bombini", "Rita de Cássia Ruiz", "Roberta Ferreira Leite", "Rodrigo Maia Marques", "Rodrigo Salvador Bouzan", "Sávio Stefanini Sant Anna", "Silvia Regina Travaglia Cardoso", "Simone Guedes Calderano", "Simone michaela Simons", "Svetoslav Nanev Slavov", "Tamires Cunha Almeida", "Tânia Maria Manieri", "Thaissa Consoni Bernardino", "Thompson Eusébio Pavan Torres", "Vanessa Rioli Lopes Ferraz", "Vinicius Carius de Souza", "Vítor dos Santos Alves", "Viviane Maimoni Gonçalves"];
+
+/* =====================================================================
+   NÚCLEO (sem DOM) — parsing, normalização, agregação, rankings
+   ===================================================================== */
+const Core = (() => {
+  const PARTICLES = new Set(["de","da","do","dos","das","e","del","van","von"]);
+  const CRITERIA = [
+    { key: "clareza", re: /clareza/, label: "Clareza" },
+    { key: "originalidade", re: /originalidade/, label: "Originalidade" },
+    { key: "dominio", re: /dominio/, label: "Domínio" },
+    { key: "qualidade", re: /qualidade/, label: "Qualidade geral" },
+    { key: "nota", re: /nota\s*geral/, label: "Nota geral" },
+  ];
+  const CAT_ORDER = ["especializacao", "mestrado", "doutorado", "pos doutorado"];
+
+  function norm(s) {
+    return String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "")
+      .toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function parseCSV(text) {
+    text = String(text).replace(/^﻿/, "");
+    const firstLine = text.split(/\r?\n/).find(l => l.trim()) || "";
+    const cands = ["\t", ",", ";"];
+    // conta delimitadores fora de aspas na 1ª linha
+    const countOut = (line, d) => { let q = false, n = 0; for (const ch of line) { if (ch === '"') q = !q; else if (!q && ch === d) n++; } return n; };
+    let delim = cands.reduce((best, d) => countOut(firstLine, d) > countOut(firstLine, best) ? d : best, ",");
+    const rows = []; let row = [], field = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === delim) { row.push(field); field = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(field); field = ""; rows.push(row); row = [];
+      } else field += ch;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(c => String(c).trim() !== ""));
+  }
+
+  function detectColumns(header) {
+    const nh = header.map(norm);
+    const find = (re, exclude = []) => nh.findIndex((h, i) => re.test(h) && !exclude.includes(i));
+    const cols = {
+      ts: find(/carimbo|timestamp|data hora/),
+      evaluator: find(/avaliador/),
+      poster: find(/numera|poster|numero/),
+      category: find(/categoria|enquadramento/),
+      comment: find(/coment/),
+      crit: CRITERIA.map(c => find(c.re)),
+    };
+    const missing = [];
+    if (cols.evaluator < 0) missing.push("Nome avaliador");
+    if (cols.poster < 0) missing.push("Numeração do Pôster");
+    CRITERIA.forEach((c, k) => { if (cols.crit[k] < 0) missing.push(c.label); });
+    return { cols, missing };
+  }
+
+  function parseScore(v) {
+    const s = String(v ?? "").trim().replace(",", ".");
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    const x = parseFloat(s);
+    return x >= 0 && x <= 10 ? x : null;
+  }
+
+  function parseTimestamp(v) {
+    const m = String(v ?? "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return isNaN(d) ? null : d;
+  }
+
+  function makePosterIndex(posters) {
+    const byNum = new Map(posters.map(p => [p.n, p]));
+    return byNum;
+  }
+
+  // Normaliza nº digitado: ".14.01" → 14.01, "3,1" → 3.10 ou 3.01 (só se existir), "3 . 05" → 3.05
+  function normalizePosterNum(raw, byNum) {
+    const s = String(raw ?? "").trim();
+    if (byNum.has(s)) return { num: s, status: "ok" };
+    const m = s.match(/(\d{1,2})\s*[.,;:\-\s]\s*(\d{1,2})(?!\d)/);
+    if (!m) return { num: null, status: "invalido" };
+    const a = String(parseInt(m[1], 10));
+    const b = m[2];
+    const cands = b.length === 2 ? [`${a}.${b}`] : [`${a}.0${b}`, `${a}.${b}0`];
+    const found = cands.filter(c => byNum.has(c));
+    if (found.length === 1) return { num: found[0], status: found[0] === s ? "ok" : "corrigido" };
+    if (found.length > 1) return { num: null, status: "ambiguo", cands: found };
+    return { num: null, status: "inexistente", tried: cands[0] };
+  }
+
+  function makeEvaluatorIndex(names) {
+    return names.map(n => ({ name: n, key: norm(n), toks: norm(n).split(" ").filter(t => t && !PARTICLES.has(t)) }));
+  }
+
+  // Identifica o avaliador digitado na lista oficial (exato → todos os termos contidos, se único)
+  function canonEvaluator(raw, evIdx) {
+    const n = norm(raw);
+    if (!n) return null;
+    const exact = evIdx.find(e => e.key === n);
+    if (exact) return { key: exact.key, display: exact.name, status: "ok", raw: String(raw).trim() };
+    const toks = n.split(" ").filter(t => t && !PARTICLES.has(t));
+    const hits = evIdx.filter(e => toks.length && toks.every(t => e.toks.includes(t)));
+    if (hits.length === 1) return { key: hits[0].key, display: hits[0].name, status: "aproximado", raw: String(raw).trim() };
+    const pretty = String(raw).trim().replace(/\s+/g, " ");
+    return { key: "raw:" + n, display: pretty, status: hits.length > 1 ? "ambiguo" : "nao_identificado", raw: pretty, cands: hits.map(h => h.name) };
+  }
+
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+
+  function build(rows, posters, evaluatorNames, cfg) {
+    const R = cfg.AVALIADORES_POR_POSTER || 2;
+    const byNum = makePosterIndex(posters);
+    const evIdx = makeEvaluatorIndex(evaluatorNames);
+    const problems = [];
+    if (!rows.length) return { error: "Planilha vazia.", problems, posters: [], evals: [] };
+    const { cols, missing } = detectColumns(rows[0]);
+    if (missing.length) return { error: "Colunas não encontradas: " + missing.join(", "), problems, posters: [], evals: [] };
+
+    const raw = [];
+    rows.slice(1).forEach((r, k) => {
+      const line = k + 2;
+      const get = i => (i >= 0 ? r[i] : "");
+      const ts = parseTimestamp(get(cols.ts));
+      const pn = normalizePosterNum(get(cols.poster), byNum);
+      const ev = canonEvaluator(get(cols.evaluator), evIdx);
+      const scores = cols.crit.map(i => parseScore(get(i)));
+      const formCat = String(get(cols.category) || "").trim();
+      const hasContent = String(get(cols.evaluator)).trim() || String(get(cols.poster)).trim() || cols.crit.some(i => String(get(i)).trim());
+      if (!hasContent) return; // linha vazia (ex.: só fórmulas da planilha) — ignorada sem alerta
+      const base = { line, ts, rawPoster: String(get(cols.poster)).trim(), ev, scores, formCat, comment: String(get(cols.comment) || "").trim() };
+      if (!ev) { problems.push({ ...base, type: "sem_avaliador", msg: "Nome do avaliador vazio" }); return; }
+      if (!pn.num) {
+        const msg = pn.status === "ambiguo" ? `Nº "${base.rawPoster}" ambíguo (${pn.cands.join(" ou ")})`
+          : pn.status === "inexistente" ? `Nº "${base.rawPoster}" não existe na lista de pôsteres`
+          : `Nº "${base.rawPoster}" ilegível`;
+        problems.push({ ...base, type: "poster_invalido", msg }); return;
+      }
+      if (scores.some(s => s === null)) { problems.push({ ...base, posterNum: pn.num, type: "nota_invalida", msg: "Alguma nota vazia ou fora de 0–10" }); return; }
+      const p = byNum.get(pn.num);
+      const rec = { ...base, posterNum: pn.num, mean: avg(scores) };
+      if (pn.status === "corrigido") problems.push({ ...rec, type: "poster_corrigido", msg: `Nº "${base.rawPoster}" interpretado como ${pn.num}`, info: true });
+      if (ev.status === "aproximado") problems.push({ ...rec, type: "avaliador_aproximado", msg: `Nome "${ev.raw}" identificado como ${ev.display}`, info: true });
+      if (ev.status === "nao_identificado") problems.push({ ...rec, type: "avaliador_nao_identificado", msg: `Nome "${ev.raw}" não está na lista de avaliadores (contado como avaliador próprio)` });
+      if (ev.status === "ambiguo") problems.push({ ...rec, type: "avaliador_ambiguo", msg: `Nome "${ev.raw}" corresponde a vários avaliadores (${ev.cands.join("; ")})` });
+      if (formCat && norm(formCat) !== norm(p.c)) problems.push({ ...rec, type: "categoria_divergente", msg: `Categoria no formulário "${formCat}" ≠ oficial "${p.c}" (usada a oficial)`, info: true });
+      raw.push(rec);
+    });
+
+    // Deduplicação: mesmo avaliador + mesmo pôster → vale o envio mais recente
+    const dedup = new Map();
+    raw.forEach(r => {
+      const k = r.posterNum + "|" + r.ev.key;
+      const prev = dedup.get(k);
+      if (prev) {
+        const newer = (r.ts && prev.ts) ? r.ts >= prev.ts : r.line > prev.line;
+        const keep = newer ? r : prev, drop = newer ? prev : r;
+        problems.push({ ...drop, type: "duplicado", msg: `Envio repetido de ${drop.ev.display} para ${drop.posterNum} (linha ${drop.line} descartada; vale a linha ${keep.line})`, info: true });
+        dedup.set(k, keep);
+      } else dedup.set(k, r);
+    });
+    const evals = [...dedup.values()];
+
+    const dayOf = p => p.dia || (cfg.DIA_POR_TEMA || {})[p.tn] || "";
+    const byPoster = new Map(posters.map(p => [p.n, []]));
+    evals.forEach(e => byPoster.get(e.posterNum).push(e));
+    const P = posters.map(p => {
+      const ev = byPoster.get(p.n).sort((a, b) => (a.ts && b.ts ? a.ts - b.ts : a.line - b.line));
+      const n = ev.length;
+      const done = new Set(ev.map(e => e.ev.key));
+      const aloc = p.aloc || [];
+      const faltam = aloc.filter(nm => !done.has(norm(nm)));
+      return { ...p, dia: dayOf(p), faltam, evals: ev, nEv: n, status: n >= R ? "completo" : n === 1 ? "parcial" : n === 0 ? "pendente" : "parcial", mean: n ? avg(ev.map(e => e.mean)) : null };
+    });
+    // Avaliação feita por quem não está alocado ao pôster (conta na média, mas precisa de conferência)
+    P.forEach(p => {
+      if (!p.aloc || !p.aloc.length) return;
+      const ak = new Set(p.aloc.map(norm));
+      p.evals.forEach(e => {
+        if (e.ev.key.startsWith("raw:") || ak.has(e.ev.key)) return;
+        problems.push({ ...e, type: "nao_alocado", msg: `${e.ev.display} avaliou o pôster ${p.n}, mas os alocados são: ${p.aloc.join("; ")} (avaliação contada na média)` });
+      });
+    });
+    P.filter(p => p.nEv > R).forEach(p => problems.push({ line: p.evals.map(e => e.line).join(", "), posterNum: p.n, type: "mais_que_R", msg: `Pôster ${p.n} tem ${p.nEv} avaliadores distintos (esperado ${R}); a média usa todos`, info: true, evs: p.evals.map(e => e.ev) }));
+
+    return { R, posters: P, evals, problems, cols };
+  }
+
+  // Ranking com empates (posição "1, 1, 3")
+  function rank(list) {
+    const s = [...list].sort((a, b) => b.mean - a.mean || a.n.localeCompare(b.n, "pt-BR", { numeric: true }));
+    let pos = 0, prev = null;
+    return s.map((p, i) => {
+      if (prev === null || Math.abs(p.mean - prev) > 1e-9) pos = i + 1;
+      prev = p.mean;
+      return { ...p, pos };
+    }).map((p, i, arr) => ({ ...p, tie: arr.filter(q => q.pos === p.pos).length > 1 }));
+  }
+
+  function catSortKey(c) { const i = CAT_ORDER.indexOf(norm(c)); return i < 0 ? 99 : i; }
+
+  function sha256Hex(str) {
+    const rr = (v, a) => (v >>> a) | (v << (32 - a));
+    const bytes = new TextEncoder().encode(str);
+    const K = [], H = []; let n = 2, c = 0;
+    const isPrime = x => { for (let i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; };
+    const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+    while (c < 64) { if (isPrime(n)) { if (c < 8) H[c] = frac(Math.pow(n, 1 / 2)); K[c] = frac(Math.pow(n, 1 / 3)); c++; } n++; }
+    const l = bytes.length, bitLen = l * 8;
+    const buf = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+    buf.set(bytes); buf[l] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(buf.length - 4, bitLen >>> 0);
+    dv.setUint32(buf.length - 8, Math.floor(bitLen / 4294967296));
+    const W = new Uint32Array(64);
+    for (let i = 0; i < buf.length; i += 64) {
+      for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+      for (let t = 16; t < 64; t++) {
+        const a = W[t - 15], b = W[t - 2];
+        W[t] = (W[t - 16] + (rr(a, 7) ^ rr(a, 18) ^ (a >>> 3)) + W[t - 7] + (rr(b, 17) ^ rr(b, 19) ^ (b >>> 10))) >>> 0;
+      }
+      let [a, b, c2, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) >>> 0;
+        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c2) ^ (b & c2))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c2; c2 = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c2) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map(x => x.toString(16).padStart(8, "0")).join("");
+  }
+
+  // Converte um link do Google Sheets (inclusive o de edição /edit) em links de leitura CSV, em ordem de preferência
+  function sheetCandidates(url) {
+    const u = String(url || "").trim();
+    if (!u) return [];
+    if (/output=csv|tqx=out:csv|format=csv/i.test(u)) return [{ url: u, how: "link CSV informado" }];
+    const pubE = u.match(/docs\.google\.com\/spreadsheets\/d\/e\/([A-Za-z0-9_-]+)/);
+    const gidM = u.match(/[?#&]gid=(\d+)/);
+    const gid = gidM ? gidM[1] : null;
+    if (pubE) {
+      return [{ url: `https://docs.google.com/spreadsheets/d/e/${pubE[1]}/pub?${gid ? `gid=${gid}&single=true&` : ""}output=csv`, how: "planilha publicada na Web" }];
+    }
+    const idM = u.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})/);
+    if (!idM) return [{ url: u, how: "link informado" }];
+    const id = idM[1], g = gid ? `gid=${gid}` : "";
+    return [
+      { url: `https://docs.google.com/spreadsheets/d/${id}/pub?${g ? g + "&single=true&" : ""}output=csv`, how: "planilha publicada na Web" },
+      { url: `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${g ? "&" + g : ""}`, how: "planilha compartilhada por link" },
+      { url: `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${g ? "&" + g : ""}`, how: "exportação CSV" },
+    ];
+  }
+
+  return { sheetCandidates, norm, parseCSV, detectColumns, parseScore, parseTimestamp, normalizePosterNum, canonEvaluator, makeEvaluatorIndex, makePosterIndex, build, rank, catSortKey, sha256Hex, CRITERIA };
+})();
+if (typeof module !== "undefined") module.exports = { Core, CONFIG, POSTERS, AVALIADORES };
+
+/* =====================================================================
+   INTERFACE
+   ===================================================================== */
+if (typeof document !== "undefined") (function () {
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const fmt = (v, d = 2) => v === null || v === undefined ? "—" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+    lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  let model = null, unlocked = store.get("rca_unlock") === "1", sourceLabel = "", timer = null;
+  const R = CONFIG.AVALIADORES_POR_POSTER || 2;
+  document.querySelectorAll(".R").forEach(el => el.textContent = R);
+
+  const temas = [...new Map(POSTERS.map(p => [p.tn, p.tema])).entries()].sort((a, b) => +a[0] - +b[0]);
+  const cats = [...new Set(POSTERS.map(p => p.c))].sort((a, b) => Core.catSortKey(a) - Core.catSortKey(b));
+  const dayOfStatic = p => p.dia || (CONFIG.DIA_POR_TEMA || {})[p.tn] || "";
+  const dias = (CONFIG.DIAS_ORDEM && CONFIG.DIAS_ORDEM.length) ? CONFIG.DIAS_ORDEM
+    : [...new Set(POSTERS.map(dayOfStatic).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+  const fillSel = (id, opts) => { $(id).innerHTML += opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); };
+  ["pe-dia", "tr-dia"].forEach(id => fillSel(id, [...dias.map(d => [d, d]), ...(POSTERS.some(p => !dayOfStatic(p)) ? [["__none", "Dia não definido"]] : [])]));
+  ["pe-tema", "tr-tema"].forEach(id => fillSel(id, temas.map(([n, t]) => [n, t])));
+  fillSel("tr-cat", cats.map(c => [c, c]));
+
+  function setStatus(kind, txt) {
+    $("status").className = "pill " + (kind || "");
+    $("status-txt").textContent = txt;
+  }
+
+  function evLabel(e, idx) { return unlocked ? e.ev.display : `Avaliador ${idx + 1}`; }
+
+  function downloadCSV(name, headers, rows) {
+    const cell = c => { const s = String(c ?? ""); return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const txt = "﻿" + [headers, ...rows].map(r => r.map(cell).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---------- carregamento ----------
+  function ingest(text, label) {
+    let rows;
+    try { rows = Core.parseCSV(text); } catch (e) { setStatus("err", "Erro ao ler CSV"); return; }
+    const m = Core.build(rows, POSTERS, AVALIADORES, CONFIG);
+    if (m.error) { setStatus("err", m.error); model = null; renderAll(); return; }
+    model = m; sourceLabel = label; $("src-msg").innerHTML = "";
+    const now = new Date();
+    setStatus("ok", `${m.evals.length} avaliações · ${now.toLocaleTimeString("pt-BR")}`);
+    $("ft-upd").textContent = `Última leitura: ${now.toLocaleString("pt-BR")} (${label})`;
+    renderAll();
+  }
+
+  let lastGood = null; // candidato que funcionou (evita repetir tentativas na atualização automática)
+  async function fetchCSV(u) {
+    const r = await fetch(u + (u.includes("?") ? "&" : "?") + "_t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const t = await r.text();
+    if (/^\s*<(!doctype|html)/i.test(t)) throw new Error("devolveu uma página, não um CSV");
+    return t;
+  }
+  async function loadURL(url) {
+    if (!url) return;
+    setStatus("", "Carregando…");
+    let cands = Core.sheetCandidates(url);
+    if (lastGood && lastGood.src === url) cands = [lastGood.cand, ...cands.filter(c => c.url !== lastGood.cand.url)];
+    const fails = [];
+    for (const c of cands) {
+      try {
+        const t = await fetchCSV(c.url);
+        lastGood = { src: url, cand: c };
+        ingest(t, "Google Sheets · " + c.how);
+        return;
+      } catch (e) { fails.push(`${c.how}: ${e.message === "Failed to fetch" ? "acesso negado" : e.message}`); }
+    }
+    setStatus("err", "Não consegui ler a planilha — veja “Fonte de dados”");
+    $("source").classList.add("open");
+    $("src-msg").innerHTML = `<div class="note" style="margin-top:10px"><strong>Não foi possível ler a planilha.</strong> A planilha precisa estar acessível sem login. Faça <em>uma</em> das opções:<br>
+      1) <strong>Publicar na Web</strong> (recomendado): na planilha de respostas, Arquivo → Compartilhar → Publicar na Web → escolha a aba de respostas e “Valores separados por vírgula (.csv)” → Publicar. Cole aqui o link gerado (ou continue usando o link de edição).<br>
+      2) <strong>Compartilhar por link</strong>: Compartilhar → Acesso geral → “Qualquer pessoa com o link” → Leitor.<br>
+      Enquanto isso, use <strong>Carregar arquivo…</strong> com o CSV baixado (Arquivo → Fazer download → .csv).
+      <div class="help" style="margin-top:6px">Tentativas: ${fails.map(esc).join(" · ")}</div></div>`;
+  }
+
+  function currentURL() { return ($("csv-url").value || "").trim(); }
+  function schedule() {
+    clearInterval(timer);
+    if ($("auto-refresh").checked && currentURL()) timer = setInterval(() => loadURL(currentURL()), (CONFIG.ATUALIZAR_A_CADA_SEG || 120) * 1000);
+  }
+
+  $("csv-url").value = store.lget("rca_csv_url") || CONFIG.CSV_URL || "";
+  $("btn-source").onclick = () => $("source").classList.toggle("open");
+  $("btn-use-url").onclick = () => { store.lset("rca_csv_url", currentURL()); loadURL(currentURL()); schedule(); };
+  $("btn-refresh").onclick = () => { if (currentURL()) loadURL(currentURL()); else $("source").classList.add("open"); };
+  $("auto-refresh").onchange = schedule;
+  $("csv-file").onchange = ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { ingest(rd.result, "arquivo " + f.name); };
+    rd.readAsText(f, "utf-8");
+    ev.target.value = "";
+  };
+
+  // ---------- senha ----------
+  function refreshLockBtn() {
+    $("btn-lock").textContent = unlocked ? "🔓 Nomes visíveis (bloquear)" : "🔒 Senha";
+    $("btn-lock").classList.toggle("on", unlocked);
+  }
+  function tryUnlock(pw) {
+    if (Core.sha256Hex(pw) === CONFIG.SENHA_SHA256) { unlocked = true; store.set("rca_unlock", "1"); refreshLockBtn(); renderAll(); return true; }
+    return false;
+  }
+  $("btn-lock").onclick = () => {
+    if (unlocked) { unlocked = false; store.set("rca_unlock", "0"); refreshLockBtn(); renderAll(); return; }
+    const pw = window.prompt("Senha para exibir os nomes dos avaliadores:");
+    if (pw !== null && !tryUnlock(pw)) alert("Senha incorreta.");
+  };
+  function lockBox() {
+    return `<div class="lockbox">🔒 Os nomes dos avaliadores só aparecem com a senha.<br>
+      <input type="password" class="pw-in" placeholder="Senha"><button class="btn primary pw-go">Desbloquear</button>
+      <div class="pw-msg" style="color:var(--rose);font-size:.8rem;margin-top:6px"></div></div>`;
+  }
+  document.addEventListener("click", ev => {
+    if (!ev.target.classList.contains("pw-go")) return;
+    const box = ev.target.closest(".lockbox"), inp = box.querySelector(".pw-in");
+    if (!tryUnlock(inp.value)) box.querySelector(".pw-msg").textContent = "Senha incorreta.";
+  });
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && ev.target.classList && ev.target.classList.contains("pw-in")) ev.target.closest(".lockbox").querySelector(".pw-go").click();
+  });
+
+  // ---------- abas ----------
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); $("p-" + b.dataset.tab).classList.add("active");
+  });
+
+  const posterCell = p => `<div style="font-weight:600">${esc(p.a)}</div><div class="ttl">${esc(p.t)}</div>`;
+  const catBadge = c => `<span class="badge ${/pos/i.test(Core.norm(c)) ? "b-violet" : "b-muted"}">${esc(c)}</span>`;
+  const diaTxt = p => p.dia ? `<span style="white-space:nowrap">${esc(p.dia)}</span>` : '<span class="muted">não definido</span>';
+  const stBadge = p => p.nEv > R ? `<span class="badge b-blue">${p.nEv}</span>` : p.nEv >= R ? `<span class="badge b-ok">${p.nEv}</span>` : p.nEv === 1 ? `<span class="badge b-warn">1</span>` : `<span class="badge b-err">0</span>`;
+  const allPosters = () => model ? model.posters : POSTERS.map(p => ({ ...p, dia: dayOfStatic(p), faltam: p.aloc || [], evals: [], nEv: 0, status: "pendente", mean: null }));
+  const matchDia = (p, v) => !v || (v === "__none" ? !p.dia : p.dia === v);
+
+  // ---------- render ----------
+  function renderKPIs() {
+    const P = allPosters();
+    const comp = P.filter(p => p.nEv >= R).length, one = P.filter(p => p.nEv === 1).length, zero = P.filter(p => p.nEv === 0).length;
+    const nEv = model ? model.evals.length : 0;
+    const nAv = model ? new Set(model.evals.filter(e => !e.ev.key.startsWith("raw:")).map(e => e.ev.key)).size : 0;
+    const nProb = model ? model.problems.filter(x => !x.info).length : 0;
+    const k = [
+      ["Trabalhos completos", `${comp} / ${P.length}`, `${fmt(P.length ? comp / P.length * 100 : 0, 1)}% com ${R}+ avaliadores`, "#059669"],
+      ["Com 1 avaliação", one, "aguardando o 2º avaliador", "#d97706"],
+      ["Sem avaliação", zero, "nenhuma nota recebida", "#dc2626"],
+      ["Avaliações recebidas", `${nEv} / ${P.length * R}`, "válidas, sem duplicatas", "#2563eb"],
+      ["Avaliadores que já enviaram", `${nAv} / ${AVALIADORES.length}`, "cadastrados com ao menos 1 avaliação", "#0d9488"],
+      ["Inconsistências", nProb, "para conferir (aba 🔒 Inconsistências)", nProb ? "#dc2626" : "#059669"],
+    ];
+    $("kpis").innerHTML = k.map(([l, v, s, a]) => `<div class="kpi" style="--accent:${a}"><div class="kpi-l">${esc(l)}</div><div class="kpi-v">${esc(v)}</div><div class="kpi-s">${esc(s)}</div></div>`).join("");
+    $("hdr-sub").textContent = `${P.length} pôsteres · ${AVALIADORES.length} avaliadores · ${R} avaliadores por pôster` + (sourceLabel ? ` · fonte: ${sourceLabel}` : " · carregue as respostas em “Fonte de dados”");
+  }
+
+  function renderDias() {
+    const P = allPosters();
+    const noDay = P.filter(p => !p.dia).length;
+    $("dias-note").innerHTML = noDay ? `<div class="note">${noDay} pôster(es) sem dia definido. Gere o painel com a tabela <code>posteres_por_dia</code> (coluna Dia).</div>` : "";
+    const groups = [...dias.map(d => [d, P.filter(p => p.dia === d)]), ...(noDay ? [["Dia não definido", P.filter(p => !p.dia)]] : [])];
+    const tot = ["Total", P];
+    $("t-dias").querySelector("tbody").innerHTML = [...groups, tot].map(([d, ps], i, arr) => {
+      const n = ps.length, comp = ps.filter(p => p.nEv >= R).length, one = ps.filter(p => p.nEv === 1).length, zero = ps.filter(p => p.nEv === 0).length;
+      const rec = ps.reduce((s, p) => s + p.nEv, 0);
+      const pc = x => n ? (x / n * 100).toFixed(1) : 0;
+      const last = i === arr.length - 1;
+      return `<tr${last ? ' style="font-weight:700;background:#f1f5f9"' : ""}><td>${esc(d)}</td><td class="num">${n}</td><td class="num">${n * R}</td><td class="num">${rec}</td>
+        <td class="num">${comp}</td><td class="num">${one}</td><td class="num">${zero}</td>
+        <td><div class="bar"><span style="width:${pc(comp)}%;background:#059669"></span><span style="width:${pc(one)}%;background:#f59e0b"></span></div></td>
+        <td class="num">${fmt(n ? comp / n * 100 : 0, 1)}%</td></tr>`;
+    }).join("");
+    const byDate = new Map();
+    (model ? model.evals : []).forEach(e => {
+      const k = e.ts ? e.ts.toLocaleDateString("pt-BR") : "sem data";
+      if (!byDate.has(k)) byDate.set(k, []);
+      byDate.get(k).push(e);
+    });
+    const rows = [...byDate.entries()].sort((a, b) => a[0].split("/").reverse().join("").localeCompare(b[0].split("/").reverse().join("")));
+    $("t-envio").querySelector("tbody").innerHTML = rows.length ? rows.map(([d, es]) =>
+      `<tr><td>${esc(d)}</td><td class="num">${es.length}</td><td class="num">${new Set(es.map(e => e.posterNum)).size}</td><td class="num">${new Set(es.map(e => e.ev.key)).size}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="empty">Nenhuma avaliação carregada.</td></tr>`;
+  }
+
+  let pendList = [];
+  function renderPend() {
+    const q = Core.norm($("pe-q").value), d = $("pe-dia").value, t = $("pe-tema").value, st = $("pe-st").value;
+    const all = allPosters().filter(p => p.nEv < R);
+    $("cnt-pend").textContent = all.length;
+    pendList = all.filter(p => matchDia(p, d) && (!t || p.tn === t) && (st === "" || String(p.nEv) === st)
+      && (!q || Core.norm(`${p.n} ${p.a} ${p.t}`).includes(q)))
+      .sort((a, b) => a.nEv - b.nEv || a.n.localeCompare(b.n, "pt-BR", { numeric: true }));
+    $("pe-count").textContent = `Exibindo ${pendList.length} de ${all.length}`;
+    $("t-pend").querySelector("thead").innerHTML = `<tr><th>Nº</th><th>Apresentador / Título</th><th>Categoria</th><th>Tema</th><th>Dia</th><th class="num">Avaliadores</th>${unlocked ? "<th>Avaliadores alocados que faltam</th>" : ""}</tr>`;
+    $("t-pend").querySelector("tbody").innerHTML = pendList.length ? pendList.map(p => `<tr><td class="mono">${esc(p.n)}</td><td>${posterCell(p)}</td><td>${catBadge(p.c)}</td><td>${esc(p.tema)}</td><td>${diaTxt(p)}</td><td class="num">${stBadge(p)}</td>${unlocked ? `<td>${(p.faltam || []).map(n => `<div style="white-space:nowrap">${esc(n)}</div>`).join("") || '<span class="muted">—</span>'}</td>` : ""}</tr>`).join("")
+      : `<tr><td colspan="${unlocked ? 7 : 6}" class="empty">Nenhum trabalho pendente com esses filtros. 🎉</td></tr>`;
+  }
+  ["pe-q", "pe-dia", "pe-tema", "pe-st"].forEach(id => $(id).addEventListener("input", renderPend));
+  $("pe-exp").onclick = () => downloadCSV("trabalhos_pendentes.csv",
+    ["Numero", "Apresentador", "Titulo", "Categoria", "Tema", "Dia", "Avaliadores", ...(unlocked ? ["Avaliadores_que_faltam"] : [])],
+    pendList.map(p => [p.n, p.a, p.t, p.c, p.tema, p.dia, p.nEv, ...(unlocked ? [(p.faltam || []).join("; ")] : [])]));
+
+  let trabList = [];
+  function evalDetail(p) {
+    if (!p.evals.length) return "";
+    const C = Core.CRITERIA;
+    return `<details><summary class="help" style="cursor:pointer">ver notas por critério${unlocked ? " e comentários" : ""}</summary><div class="detail"><table>
+      <thead><tr><th>Avaliador</th>${C.map(c => `<th class="num">${esc(c.label)}</th>`).join("")}<th class="num">Média</th>${unlocked ? "<th>Comentário</th>" : ""}</tr></thead><tbody>
+      ${p.evals.map((e, i) => `<tr><td>${esc(evLabel(e, i))}</td>${e.scores.map(s => `<td class="num">${fmt(s, s % 1 ? 1 : 0)}</td>`).join("")}<td class="num"><strong>${fmt(e.mean)}</strong></td>${unlocked ? `<td>${esc(e.comment)}</td>` : ""}</tr>`).join("")}
+      </tbody></table></div></details>`;
+  }
+  function renderTrab() {
+    const q = Core.norm($("tr-q").value), d = $("tr-dia").value, t = $("tr-tema").value, c = $("tr-cat").value, st = $("tr-st").value;
+    const all = allPosters();
+    trabList = all.filter(p => matchDia(p, d) && (!t || p.tn === t) && (!c || p.c === c)
+      && (st === "" || (st === "c" && p.nEv >= R) || (st === "1" && p.nEv === 1) || (st === "0" && p.nEv === 0) || (st === "x" && p.nEv > R))
+      && (!q || Core.norm(`${p.n} ${p.a} ${p.t}`).includes(q)))
+      .sort((a, b) => a.n.localeCompare(b.n, "pt-BR", { numeric: true }));
+    $("tr-count").textContent = `Exibindo ${trabList.length} de ${all.length}`;
+    $("t-trab").querySelector("tbody").innerHTML = trabList.map(p => `<tr><td class="mono">${esc(p.n)}</td><td>${posterCell(p)}${evalDetail(p)}</td><td>${catBadge(p.c)}</td><td>${esc(p.tema)}</td><td>${diaTxt(p)}</td>
+      <td class="num">${stBadge(p)}</td>
+      <td>${p.evals.length ? p.evals.map((e, i) => `<div style="white-space:nowrap">${esc(evLabel(e, i))}: <strong>${fmt(e.mean)}</strong></div>`).join("") : '<span class="muted">—</span>'}</td>
+      <td class="num"><strong>${fmt(p.mean)}</strong>${p.nEv && p.nEv < R ? '<div class="help">provisória</div>' : ""}</td></tr>`).join("");
+  }
+  ["tr-q", "tr-dia", "tr-tema", "tr-cat", "tr-st"].forEach(id => $(id).addEventListener("input", renderTrab));
+  $("tr-exp").onclick = () => {
+    const h = ["Numero", "Apresentador", "Titulo", "Categoria", "Tema", "Dia", "N_Avaliadores"];
+    for (let k = 1; k <= R; k++) { h.push(unlocked ? `Avaliador_${k}` : `Avaliador_${k}_(oculto)`, `Nota_Avaliador_${k}`); }
+    h.push("Media_Global");
+    downloadCSV("trabalhos_medias.csv", h, trabList.map(p => {
+      const r = [p.n, p.a, p.t, p.c, p.tema, p.dia, p.nEv];
+      for (let k = 0; k < R; k++) { const e = p.evals[k]; r.push(e ? (unlocked ? e.ev.display : `Avaliador ${k + 1}`) : "", e ? e.mean.toFixed(4) : ""); }
+      r.push(p.mean === null ? "" : p.mean.toFixed(4)); return r;
+    }));
+  };
+
+  let rankRows = [];
+  function renderRank() {
+    const tipo = $("rk-tipo").value, prov = $("rk-prov").checked;
+    const elig = allPosters().filter(p => p.mean !== null && (prov ? p.nEv >= 1 : p.nEv >= R));
+    let groups;
+    if (tipo === "global") groups = [["Ranking global", elig]];
+    else if (tipo === "cat") groups = cats.map(c => [c, elig.filter(p => p.c === c)]);
+    else groups = temas.map(([n, t]) => [t, elig.filter(p => p.tn === n)]);
+    rankRows = [];
+    const medal = pos => pos === 1 ? "🥇" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : "";
+    $("rk-count").textContent = `${elig.length} trabalho(s) ranqueado(s)`;
+    $("rk-body").innerHTML = groups.map(([g, ps]) => {
+      const rk = Core.rank(ps);
+      rk.forEach(p => rankRows.push([g, p.pos, p.n, p.a, p.t, p.c, p.tema, p.dia, p.nEv, ...p.evals.slice(0, R).map(e => e.mean.toFixed(4)), p.mean.toFixed(4)]));
+      const total = allPosters().filter(p => tipo === "global" || (tipo === "cat" ? p.c === g : p.tema === g)).length;
+      return `<details class="rank-group" open><summary>${esc(g)} <span class="help">· ${rk.length} de ${total} trabalhos com nota${prov ? "" : ` de ${R} avaliadores`}</span></summary>
+        ${rk.length ? `<div class="tw"><table><thead><tr><th class="num">Pos.</th><th>Nº</th><th>Apresentador / Título</th>${tipo !== "cat" ? "<th>Categoria</th>" : ""}${tipo !== "tema" ? "<th>Tema</th>" : ""}<th>Notas dos avaliadores</th><th class="num">Média</th></tr></thead><tbody>
+        ${rk.map(p => `<tr><td class="num"><span class="medal">${p.pos}º ${medal(p.pos)}</span>${p.tie ? ' <span class="badge b-warn">empate</span>' : ""}</td><td class="mono">${esc(p.n)}</td><td>${posterCell(p)}</td>
+          ${tipo !== "cat" ? `<td>${catBadge(p.c)}</td>` : ""}${tipo !== "tema" ? `<td>${esc(p.tema)}</td>` : ""}
+          <td>${p.evals.map((e, i) => `<span style="white-space:nowrap">${esc(evLabel(e, i))}: ${fmt(e.mean)}</span>`).join("<br>")}${p.nEv < R ? ' <span class="badge b-warn">provisório</span>' : ""}</td>
+          <td class="num"><strong>${fmt(p.mean, 2)}</strong></td></tr>`).join("")}
+        </tbody></table></div>` : '<div class="empty">Nenhum trabalho com avaliação completa ainda.</div>'}</details>`;
+    }).join("");
+  }
+  ["rk-tipo", "rk-prov"].forEach(id => $(id).addEventListener("input", renderRank));
+  $("rk-exp").onclick = () => {
+    const h = ["Grupo", "Posicao", "Numero", "Apresentador", "Titulo", "Categoria", "Tema", "Dia", "N_Avaliadores"];
+    for (let k = 1; k <= R; k++) h.push(`Nota_Avaliador_${k}`);
+    h.push("Media");
+    downloadCSV(`ranking_${$("rk-tipo").value}.csv`, h, rankRows);
+  };
+
+  fillSel("av-dia", dias.map(d => [d, d]));
+  let avList = [];
+  function avRows() {
+    const P = allPosters();
+    const rows = new Map();
+    const get = (key, name) => { if (!rows.has(key)) rows.set(key, { key, name, status: "ok", aloc: [], es: [] }); return rows.get(key); };
+    AVALIADORES.forEach(n => get(Core.norm(n), n));
+    P.forEach(p => (p.aloc || []).forEach(n => get(Core.norm(n), n).aloc.push(p)));
+    (model ? model.evals : []).forEach(e => { const r = get(e.ev.key, e.ev.display); r.status = e.ev.status; r.es.push(e); });
+    return [...rows.values()].map(r => {
+      const doneNums = new Set(r.es.map(e => e.posterNum));
+      const alocNums = new Set(r.aloc.map(p => p.n));
+      const faltam = r.aloc.filter(p => !doneNums.has(p.n));
+      const extra = r.es.filter(e => !alocNums.has(e.posterNum));
+      const diasAv = [...new Set(r.aloc.map(p => p.dia).filter(Boolean))].sort((a, b) => dias.indexOf(a) - dias.indexOf(b));
+      return { ...r, faltam, extra, diasAv, media: r.es.length ? r.es.reduce((s, e) => s + e.mean, 0) / r.es.length : null };
+    });
+  }
+  function renderAv() {
+    $("av-ctrl").style.display = unlocked ? "" : "none";
+    if (!unlocked) { $("av-body").innerHTML = lockBox(); return; }
+    const q = Core.norm($("av-q").value), d = $("av-dia").value, st = $("av-st").value;
+    const all = avRows();
+    avList = all.filter(r => (!d || r.diasAv.includes(d))
+      && (st === "" || (st === "pend" && r.faltam.length) || (st === "zero" && r.aloc.length && !r.es.length) || (st === "ok" && r.aloc.length && !r.faltam.length) || (st === "extra" && r.extra.length))
+      && (!q || Core.norm(`${r.name} ${r.aloc.map(p => p.n).join(" ")} ${r.es.map(e => e.posterNum).join(" ")}`).includes(q)))
+      .sort((a, b) => b.faltam.length - a.faltam.length || a.name.localeCompare(b.name, "pt-BR"));
+    $("av-count").textContent = `Exibindo ${avList.length} de ${all.length}`;
+    const chip = (txt, cls) => `<span class="badge ${cls}" style="margin:1px">${esc(txt)}</span>`;
+    $("av-body").innerHTML = `<div class="tw"><table><thead><tr><th>Avaliador</th><th>Dia(s)</th><th class="num">Enviadas / alocadas</th><th>Faltam</th><th class="num">Média das notas que atribuiu</th><th>Avaliados (nota)</th></tr></thead><tbody>
+      ${avList.map(r => {
+        const doneAloc = r.aloc.length - r.faltam.length;
+        const stb = !r.aloc.length ? "" : !r.faltam.length ? chip("concluído", "b-ok") : !r.es.length ? chip("nenhum envio", "b-err") : chip("em andamento", "b-warn");
+        return `<tr><td><strong>${esc(r.name)}</strong> ${stb}${r.status !== "ok" ? " " + chip(r.status === "aproximado" ? "nome aproximado" : "fora da lista", r.status === "aproximado" ? "b-warn" : "b-err") : ""}</td>
+        <td style="white-space:nowrap">${r.diasAv.map(esc).join("<br>") || '<span class="muted">—</span>'}</td>
+        <td class="num"><strong>${doneAloc}</strong> / ${r.aloc.length}${r.extra.length ? `<div class="help">+${r.extra.length} não alocado(s)</div>` : ""}</td>
+        <td>${r.faltam.map(p => chip(p.n, "b-err")).join(" ") || '<span class="muted">—</span>'}</td>
+        <td class="num"><strong>${fmt(r.media)}</strong></td>
+        <td>${r.es.sort((a, b) => a.posterNum.localeCompare(b.posterNum, "pt-BR", { numeric: true })).map(e => chip(`${e.posterNum} · ${fmt(e.mean)}`, r.extra.includes(e) ? "b-warn" : "b-muted")).join(" ") || '<span class="muted">—</span>'}</td></tr>`;
+      }).join("")}
+      </tbody></table></div><div class="help" style="margin-top:8px">Em amarelo, na última coluna: pôster avaliado que não estava alocado a essa pessoa.</div>`;
+  }
+  ["av-q", "av-dia", "av-st"].forEach(id => $(id).addEventListener("input", renderAv));
+  $("av-exp").onclick = () => { if (!unlocked) return; downloadCSV("avaliadores_progresso.csv",
+    ["Avaliador", "Dias", "Alocados", "Enviados_dos_alocados", "Faltam", "Avaliou_nao_alocados", "Media_atribuida"],
+    avList.map(r => [r.name, r.diasAv.join("; "), r.aloc.length, r.aloc.length - r.faltam.length, r.faltam.map(p => p.n).join("; "), r.extra.map(e => e.posterNum).join("; "), r.media === null ? "" : r.media.toFixed(4)])); };
+
+  function renderProb() {
+    if (!model) { $("pr-body").innerHTML = '<div class="empty">Carregue as respostas primeiro.</div>'; $("cnt-prob").textContent = 0; return; }
+    const pr = model.problems;
+    $("cnt-prob").textContent = pr.filter(x => !x.info).length;
+    if (!unlocked) { $("pr-body").innerHTML = lockBox(); return; }
+    if (!pr.length) { $("pr-body").innerHTML = '<div class="empty">Nenhuma inconsistência encontrada. ✔</div>'; return; }
+    const label = { poster_invalido: "Nº de pôster inválido", nota_invalida: "Nota inválida", sem_avaliador: "Sem nome", avaliador_nao_identificado: "Avaliador fora da lista", avaliador_ambiguo: "Avaliador ambíguo", avaliador_aproximado: "Nome aproximado", poster_corrigido: "Nº corrigido", categoria_divergente: "Categoria divergente", duplicado: "Envio duplicado", mais_que_R: `Mais de ${R} avaliadores`, nao_alocado: "Avaliador não alocado" };
+    const nameOf = x => x.ev ? (x.ev.raw || x.ev.display) : x.evs ? x.evs.map(e => e.display).join("; ") : "—";
+    const sorted = [...pr].sort((a, b) => (a.info ? 1 : 0) - (b.info ? 1 : 0));
+    $("pr-body").innerHTML = `<div class="tw"><table><thead><tr><th>Tipo</th><th class="num">Linha(s) da planilha</th><th>Avaliador</th><th>Pôster</th><th>Detalhe</th></tr></thead><tbody>
+      ${sorted.map(x => `<tr><td><span class="badge ${x.info ? "b-warn" : "b-err"}">${esc(label[x.type] || x.type)}</span></td><td class="num mono">${esc(x.line)}</td><td>${esc(nameOf(x))}</td><td class="mono">${esc(x.posterNum || x.rawPoster || "")}</td><td>${esc(x.msg)}</td></tr>`).join("")}
+      </tbody></table></div><div class="help" style="margin-top:8px">Vermelho: a resposta não foi usada ou precisa de correção na planilha. Amarelo: foi usada, mas vale conferir.</div>`;
+  }
+
+  function renderAll() { renderKPIs(); renderDias(); renderPend(); renderTrab(); renderRank(); renderAv(); renderProb(); }
+
+  refreshLockBtn();
+  renderAll();
+  if (currentURL()) { loadURL(currentURL()); schedule(); } else { $("source").classList.add("open"); }
+})();
+</script>
+</body>
+</html>
